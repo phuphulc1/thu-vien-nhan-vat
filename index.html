@@ -376,7 +376,7 @@ function draw(){
       <span class="no">#${c.no}</span><span class="ck"></span>
       <div class="nm">${esc(c.name.replace(/_/g,' '))}</div>
       <div class="sub"><span>${esc(c.col)}</span><span>${fbx} FBX · ${mb(c.tot)}</span></div>
-      <div class="qa">${c.avt?`<a href="${dl(c.avt.id)}" data-av="${c.no}" target="_blank" rel="noopener" title="Tải avatar">${icoD}Avatar</a>`:''}<a href="#" data-one="${c.no}" title="Tải FBX + texture">${icoD}FBX</a><a href="${fold(c.folder)}" target="_blank" rel="noopener" title="Mở thư mục trên Drive">Drive</a></div>
+      <div class="qa">${c.avt?`<a href="${dl(c.avt.id)}" data-av="${c.no}" target="_blank" rel="noopener" title="Tải avatar">${icoD}Avatar</a>`:''}<a href="#" data-one="${c.no}" title="Tải FBX + texture + avatar">${icoD}FBX</a><a href="${fold(c.folder)}" target="_blank" rel="noopener" title="Mở thư mục trên Drive">Drive</a></div>
     </div>`}).join(''):'<div class="empty">Không có nhân vật nào khớp bộ lọc.</div>';
   dock();
 }
@@ -402,7 +402,7 @@ function openDl(nos,m){
   const cs=D.filter(c=>nos.includes(c.no)).sort((a,b)=>a.no-b.no);
   queue=[];let h='',miss=[];
   cs.forEach(c=>{
-    const fs=m==='avt'?(c.avt?[{n:c.avt.n,id:c.avt.id,sz:0}]:[]):c.files;
+    const fs=m==='avt'?(c.avt?[{n:c.avt.n,id:c.avt.id,sz:0}]:[]):c.files.concat(c.avt?[{n:c.avt.n,id:c.avt.id,sz:0}]:[]);
     if(!fs.length){miss.push(c.name);return}
     if(m==='fbx'||cs.length<=40)h+=`<div class="grp">#${c.no} · ${esc(c.name)}</div>`;
     fs.forEach(f=>{queue.push(f);h+=`<div class="fl"><span class="fn">${esc(f.n)}</span>${f.sz?`<span class="fs">${mb(f.sz)}</span>`:''}<a href="${dl(f.id)}" target="_blank" rel="noopener" data-q="${queue.length-1}">${icoD}Tải</a></div>`});
@@ -444,7 +444,8 @@ async function get(nos,m){
       const b=await (await fetch(m==='avt'?c.ap:c.pk)).blob();got+=b.size;
       if(m==='avt')R.file(c.avt.n,b);
       else{const inner=await JSZip.loadAsync(b),F=cs.length===1?R:R.folder(slug(c.no+'_'+c.name));
-        for(const [p,e] of Object.entries(inner.files))if(!e.dir)F.file(p,await e.async('uint8array'))}
+        for(const [p,e] of Object.entries(inner.files))if(!e.dir)F.file(p,await e.async('uint8array'));
+        if(c.ap&&c.avt){const a=await (await fetch(c.ap)).blob();got+=a.size;F.file(c.avt.n,a)}}
     }
     const out=await z.generateAsync({type:'blob',compression:'STORE'},md=>prog('Đang tải files, vui lòng chờ',.85+md.percent/100*.15,mb(got)));
     ready(root+'.zip',out);
