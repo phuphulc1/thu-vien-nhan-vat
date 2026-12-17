@@ -67,7 +67,8 @@ label.tg input{width:18px;height:18px;accent-color:var(--band)}
 .qa a:hover{background:var(--acc);color:var(--accink);box-shadow:none}
 .qa svg{width:15px;height:15px}
 .small .qa,.small .sub{display:none}.small .nm{font-size:14px}
-#mq{position:fixed;border:2px solid var(--band);background:color-mix(in srgb,var(--band) 14%,transparent);border-radius:6px;pointer-events:none;display:none;z-index:4}
+#mq{position:absolute;left:0;top:0;border:1px solid #0078d7;background:rgba(0,120,215,.22);pointer-events:none;display:none;z-index:4}
+body.mqing{user-select:none;-webkit-user-select:none}
 .empty{grid-column:1/-1;text-align:center;padding:60px 0;color:var(--mute);font-weight:700}
 .dock{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);transition:transform .2s;z-index:6;width:max-content;max-width:calc(100% - 24px);background:var(--ink);color:var(--bg);border-radius:22px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.3)}
 .dock.show{transform:translate(-50%,0)}
@@ -174,7 +175,7 @@ header p{animation:fadeUp .6s .15s backwards}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-16px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
 .cf{position:fixed;z-index:21;width:8px;height:12px;border-radius:2px;pointer-events:none}
 .ov.show .dlg{animation:dropIn .4s cubic-bezier(.2,1.4,.4,1)}
-#mq{border-color:var(--c1);background:rgba(255,90,60,.1)}
+
 /* ===== nền avatar ===== */
 .card .ph{position:relative;background:radial-gradient(130% 95% at 50% 18%,light-dark(#fffdfb,#2c2e36) 0%,light-dark(#f3ede7,#1e2026) 62%,light-dark(#e9e1d9,#18191e) 100%);box-shadow:inset 0 0 0 1px light-dark(rgba(60,40,20,.06),rgba(255,255,255,.04))}
 .card .ph::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(70% 60% at 50% 45%,rgba(255,122,69,.16),transparent 70%);opacity:0;transition:opacity .35s}
@@ -250,7 +251,7 @@ header p{animation:fadeUp .6s .15s backwards}
 
 <div class="help"><div class="wrap">
   <div><b>Chọn 1 con:</b> click vào thẻ</div>
-  <div><b>Chọn nhiều:</b> <kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click, hoặc kéo chuột từ khoảng trống để quét</div>
+  <div><b>Chọn nhiều:</b> <kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click, hoặc giữ chuột trái kéo ở bất kỳ đâu để quét (kể cả trên ảnh)</div>
   <div><b>Copy ảnh:</b> chuột phải vào ảnh → Copy, hoặc chọn nhiều rồi bấm <b>Copy ảnh</b> (<b>tất cả 1 lần</b> / từng ảnh riêng / ghép 1 tấm) / <kbd>Ctrl</kbd>+<kbd>C</kbd></div>
   <div><b>Tải:</b> chọn <b>Tải Avatar</b> (2D) hoặc <b>Tải FBX</b> (DEV/3D) ở thanh dưới rồi bấm <b>Tải</b> → về 1 file ZIP, giải nén ra 1 folder chứa tất cả con đã chọn</div>
   <div><b>1 con:</b> nút Avatar / FBX ngay trên thẻ</div>
@@ -536,22 +537,28 @@ $('ov').addEventListener('click',e=>{if(e.target===$('ov'))$('ov').classList.rem
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('ov').classList.remove('show');$('hp').classList.remove('show');if(pend)done()}});
 $('prog').addEventListener('click',e=>{if(e.target===$('prog')&&pend)done()});
 
-// marquee select
-let start=null,moved=false,base=null;const mq=$('mq');
-$('grid').addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.pointerType==='touch'||e.target.closest('.card'))return;
-  start={x:e.clientX,y:e.clientY};moved=false;base=(e.ctrlKey||e.shiftKey||e.metaKey)?new Set(sel):new Set();
-  $('grid').setPointerCapture(e.pointerId);
-});
-$('grid').addEventListener('pointermove',e=>{
-  if(!start)return;const x0=Math.min(start.x,e.clientX),y0=Math.min(start.y,e.clientY),x1=Math.max(start.x,e.clientX),y1=Math.max(start.y,e.clientY);
-  if(!moved&&x1-x0<6&&y1-y0<6)return;moved=true;
+// marquee select: quet chuot kieu Windows, bat dau o bat ky dau (ca tren the), tu cuon khi keo sat mep
+let start=null,moved=false,base=null,lastP=null,onCard=false,asRaf=0;const mq=$('mq');
+const noMq='a,button,input,select,textarea,label,kbd,.qa,.dock,#cmenu,.ov,#prog,#cq,#toast,.chips,.acts,header,.bar,.help';
+function mqUpd(){const px=lastP.x+scrollX,py=lastP.y+scrollY,x0=Math.min(start.x,px),y0=Math.min(start.y,py),x1=Math.max(start.x,px),y1=Math.max(start.y,py);
   Object.assign(mq.style,{display:'block',left:x0+'px',top:y0+'px',width:x1-x0+'px',height:y1-y0+'px'});
-  $('grid').querySelectorAll('.card').forEach(c=>{const r=c.getBoundingClientRect(),hit=r.left<x1&&r.right>x0&&r.top<y1&&r.bottom>y0,no=+c.dataset.no;mark(no,hit||base.has(no))});
-  dock();
-});
-const end=()=>{if(!start)return;start=null;mq.style.display='none';if(!moved&&base&&!base.size){[...sel].forEach(n=>mark(n,false));dock()}setTimeout(()=>moved=false,0)};
-$('grid').addEventListener('pointerup',end);$('grid').addEventListener('pointercancel',end);
+  $('grid').querySelectorAll('.card').forEach(c=>{const r=c.getBoundingClientRect(),L=r.left+scrollX,T=r.top+scrollY,hit=L<x1&&L+r.width>x0&&T<y1&&T+r.height>y0,no=+c.dataset.no;mark(no,hit||base.has(no))});
+  dock()}
+function mqScroll(){asRaf=0;if(!start||!moved)return;const m=50,y=lastP.y,h=innerHeight,v=y<m?-Math.ceil((m-y)/3):y>h-m?Math.ceil((y-h+m)/3):0;
+  if(v){scrollBy(0,v);mqUpd();asRaf=requestAnimationFrame(mqScroll)}}
+addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.pointerType==='touch')return;const de=document.documentElement,t=e.target;
+  if(e.clientX>=de.clientWidth||e.clientY>=de.clientHeight)return;
+  if(!t.closest||t.closest(noMq))return;if(!(t===de||t===document.body||t.closest('main')))return;
+  start={x:e.pageX,y:e.pageY};lastP={x:e.clientX,y:e.clientY};moved=false;onCard=!!t.closest('.card');
+  base=(e.ctrlKey||e.shiftKey||e.metaKey)?new Set(sel):new Set()});
+addEventListener('pointermove',e=>{if(!start)return;if(!e.buttons)return end();lastP={x:e.clientX,y:e.clientY};
+  if(!moved){if(Math.abs(e.pageX-start.x)<6&&Math.abs(e.pageY-start.y)<6)return;moved=true;document.body.classList.add('mqing');getSelection().removeAllRanges();
+    try{document.documentElement.setPointerCapture(e.pointerId)}catch(_){}}
+  mqUpd();if(!asRaf)asRaf=requestAnimationFrame(mqScroll)});
+function end(){if(!start)return;start=null;mq.style.display='none';document.body.classList.remove('mqing');if(asRaf){cancelAnimationFrame(asRaf);asRaf=0}
+  if(!moved&&!onCard&&base&&!base.size){[...sel].forEach(n=>mark(n,false));dock()}setTimeout(()=>moved=false,0)}
+addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('blur',end);
 
 setSize();
 fetch('data.json').then(r=>r.json()).then(j=>{
