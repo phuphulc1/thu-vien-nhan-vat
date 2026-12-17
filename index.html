@@ -221,6 +221,13 @@ header p{animation:fadeUp .6s .15s backwards}
 :root[data-bg=navy] .card .ph::before{background:radial-gradient(60% 55% at 50% 42%,rgba(255,255,255,.12),transparent 70%);opacity:1}
 :root[data-bg=navy] .card.on{background:linear-gradient(180deg,#4a3434 0%,#33242a 50%,#1f161b 100%)}
 #prog .note{margin:14px 0 0;padding:9px 14px;border-radius:12px;background:var(--soft);color:var(--c3);font-weight:800;font-size:15px}#prog .note b{color:var(--c1)}
+/* ===== copy anh ===== */
+#cpy{background:rgba(255,255,255,.12);color:#fff;min-height:46px}#cpy:hover{background:rgba(255,255,255,.22)}
+#cmenu{position:fixed;z-index:30;display:none;min-width:220px;background:var(--bg);color:var(--ink);border-radius:14px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.25),inset 0 0 0 1px var(--line);animation:dropIn .18s ease-out}
+#cmenu.show{display:block}
+#cmenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+#cmenu button:hover{background:var(--soft);color:var(--c3)}#cmenu kbd{margin-left:auto}
+#cmenu svg{width:17px;height:17px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -236,6 +243,7 @@ header p{animation:fadeUp .6s .15s backwards}
 <div class="help"><div class="wrap">
   <div><b>Chọn 1 con:</b> click vào thẻ</div>
   <div><b>Chọn nhiều:</b> <kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click, hoặc kéo chuột từ khoảng trống để quét</div>
+  <div><b>Copy ảnh:</b> chuột phải vào ảnh → Copy, hoặc chọn nhiều rồi bấm <b>Copy ảnh</b> / <kbd>Ctrl</kbd>+<kbd>C</kbd></div>
   <div><b>Tải:</b> chọn <b>Tải Avatar</b> (2D) hoặc <b>Tải FBX</b> (DEV/3D) ở thanh dưới rồi bấm <b>Tải</b> → về 1 file ZIP, giải nén ra 1 folder chứa tất cả con đã chọn</div>
   <div><b>1 con:</b> nút Avatar / FBX ngay trên thẻ</div>
 </div></div>
@@ -269,6 +277,7 @@ header p{animation:fadeUp .6s .15s backwards}
     <button type="button" id="mF" aria-pressed="false">Tải FBX<span class="tg">DEV/3D</span></button>
   </div>
   <button class="btn a" id="go" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Tải</button>
+  <button class="btn" id="cpy" type="button" title="Copy ảnh avatar (Ctrl+C)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Copy ảnh</button>
   <button class="x" id="dx" type="button">Bỏ chọn</button>
 </div>
 
@@ -287,6 +296,7 @@ header p{animation:fadeUp .6s .15s backwards}
 </div></div>
 <div id="prog" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="bx"><div class="dlic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></div><h2 id="pt">Đang tải files, vui lòng chờ</h2><div class="tr"><div class="fi" id="pf"></div></div><p id="pp"></p></div></div>
 <div id="toast"></div>
+<div id="cmenu" role="menu"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <script>
@@ -422,6 +432,32 @@ async function get(nos,m){
     ready(root+'.zip',out);
   }catch(e){done();toast('Lỗi gom file: '+(e&&(e.code||e.message)||e))}
 }
+
+/* ---- copy anh ---- */
+const absU=u=>new URL(u,location.href).href;
+const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=u});
+async function sheet(cs){const n=cs.length,col=Math.ceil(Math.sqrt(n)),row=Math.ceil(n/col),T=n>16?320:n>4?420:512,cv=document.createElement('canvas');cv.width=col*T;cv.height=row*T;const g=cv.getContext('2d');
+  const ims=await Promise.all(cs.map(c=>loadImg(c.ap)));ims.forEach((im,k)=>{const x=(k%col)*T,y=Math.floor(k/col)*T,sc=Math.min(T/im.width,T/im.height)*.96,w=im.width*sc,h=im.height*sc;g.drawImage(im,x+(T-w)/2,y+(T-h)/2,w,h)});
+  return new Promise(r=>cv.toBlob(r,'image/png'))}
+async function copyImgs(nos){
+  const cs=D.filter(c=>nos.includes(c.no)&&c.ap).sort((a,b)=>a.no-b.no);
+  if(!cs.length){toast('Con đã chọn chưa có avatar');return}
+  if(!navigator.clipboard||!window.ClipboardItem){toast('Trình duyệt không hỗ trợ copy ảnh');return}
+  const png=cs.length===1?fetch(cs[0].ap).then(r=>r.blob()).then(b=>b.type==='image/png'?b:new Blob([b],{type:'image/png'})):sheet(cs);
+  const html=new Blob([cs.map(c=>`<img src="${absU(c.ap)}" alt="${esc(c.name)}">`).join(' ')],{type:'text/html'});
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':png,'text/html':html})]);
+    toast(cs.length===1?`Đã copy ảnh ${cs[0].name.replace(/_/g,' ')} · dán bằng Ctrl+V`:`Đã copy ${cs.length} ảnh (ghép 1 tấm) · dán bằng Ctrl+V`)}
+  catch(e){try{await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);toast('Đã copy ảnh · dán bằng Ctrl+V')}catch(e2){toast('Không copy được: '+(e2.message||e2))}}
+}
+$('cpy').addEventListener('click',()=>copyImgs([...sel]));
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'&&sel.size&&!getSelection().toString()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();copyImgs([...sel])}});
+const icoC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+function cmenu(x,y,items){const m=$('cmenu');m.innerHTML='';items.forEach(([t,f,k])=>{const b=document.createElement('button');b.type='button';b.innerHTML=t+(k?`<kbd>${k}</kbd>`:'');b.onclick=()=>{m.classList.remove('show');f()};m.appendChild(b)});m.classList.add('show');const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-8)+'px';m.style.top=Math.min(y,innerHeight-r.height-8)+'px'}
+$('grid').addEventListener('contextmenu',e=>{const c=e.target.closest('.card');if(!c)return;e.preventDefault();const no=+c.dataset.no,inSel=sel.has(no)&&sel.size>1,it=[[icoC+'Copy ảnh này',()=>copyImgs([no])]];
+  if(inSel)it.push([icoC+`Copy ${sel.size} ảnh đã chọn`,()=>copyImgs([...sel]),'Ctrl+C']);
+  it.push([icoD+'Tải avatar',()=>get([no],'avt')],[icoD+'Tải FBX',()=>get([no],'fbx')]);cmenu(e.clientX,e.clientY,it)});
+addEventListener('pointerdown',e=>{if(!e.target.closest('#cmenu'))$('cmenu').classList.remove('show')});
+addEventListener('scroll',()=>$('cmenu').classList.remove('show'),true);
 function toast(t,ok){const e=$('toast');e.textContent=t;if(ok){e.insertAdjacentHTML('afterbegin','<span class="okc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>');confetti()}e.style.display='flex';e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
 
 // events
