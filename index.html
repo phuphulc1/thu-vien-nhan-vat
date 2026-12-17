@@ -251,7 +251,7 @@ header p{animation:fadeUp .6s .15s backwards}
 <div class="help"><div class="wrap">
   <div><b>Chọn 1 con:</b> click vào thẻ</div>
   <div><b>Chọn nhiều:</b> <kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click, hoặc kéo chuột từ khoảng trống để quét</div>
-  <div><b>Copy ảnh:</b> chuột phải vào ảnh → Copy, hoặc chọn nhiều rồi bấm <b>Copy ảnh</b> (từng ảnh riêng / ghép 1 tấm) / <kbd>Ctrl</kbd>+<kbd>C</kbd></div>
+  <div><b>Copy ảnh:</b> chuột phải vào ảnh → Copy, hoặc chọn nhiều rồi bấm <b>Copy ảnh</b> (<b>tất cả 1 lần</b> / từng ảnh riêng / ghép 1 tấm) / <kbd>Ctrl</kbd>+<kbd>C</kbd></div>
   <div><b>Tải:</b> chọn <b>Tải Avatar</b> (2D) hoặc <b>Tải FBX</b> (DEV/3D) ở thanh dưới rồi bấm <b>Tải</b> → về 1 file ZIP, giải nén ra 1 folder chứa tất cả con đã chọn</div>
   <div><b>1 con:</b> nút Avatar / FBX ngay trên thẻ</div>
 </div></div>
@@ -304,6 +304,15 @@ header p{animation:fadeUp .6s .15s backwards}
 </div></div>
 <div id="prog" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="bx"><div class="dlic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></div><h2 id="pt">Đang tải files, vui lòng chờ</h2><div class="tr"><div class="fi" id="pf"></div></div><p id="pp"></p></div></div>
 <div id="toast"></div>
+<div class="ov" id="hp"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="hpt" style="width:min(620px,100%)">
+  <header><h2 id="hpt">Copy nhiều ảnh 1 lần</h2><p>Trình duyệt chỉ cho copy <b>1 ảnh</b> mỗi lần. Để <kbd>Ctrl</kbd>+<kbd>V</kbd> ra đủ nhiều ảnh (Discord, Zalo, Messenger…) cần cài 1 helper nhỏ, <b>chỉ 1 lần trên mỗi máy Windows</b>.</p></header>
+  <div class="body"><div class="tip"><ol>
+    <li>Bấm <b>Tải bộ cài</b> rồi mở file <b>CaiCopyNhieuAnh.cmd</b> vừa tải (nếu Windows hỏi: <i>More info → Run anyway</i>). Cửa sổ báo <i>“Da cai xong”</i> là được.</li>
+    <li>Bấm <b>Đã cài xong, copy luôn</b>. Lần đầu Chrome hỏi <i>“Mở Windows PowerShell?”</i> → tick <b>Luôn cho phép</b> → <b>Mở</b>.</li>
+    <li>Chờ thông báo góc màn hình <i>“Da copy N anh”</i> rồi <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li></ol>
+    <div style="margin-top:6px;color:var(--mute);font-size:14px">Helper chỉ tải avatar từ trang này về thư mục tạm rồi đưa vào clipboard như copy file trong Explorer. Gỡ: chạy lại file cài với tham số <code>/go</code>.</div></div></div>
+  <footer><a class="btn g" href="tools/CaiCopyNhieuAnh.cmd" download="CaiCopyNhieuAnh.cmd">Tải bộ cài</a><button class="btn a" id="hpOk" type="button">Đã cài xong, copy luôn</button><span class="sp"></span><button class="btn g" id="hpX" type="button">Đóng</button></footer>
+</div></div>
 <div id="cmenu" role="menu"></div>
 <div id="cq" role="status"><img id="cqImg" alt=""><div class="cqm"><div id="cqT"></div><div id="cqS"></div><div class="cqb"><i id="cqBar"></i></div></div><button class="btn a" id="cqN" type="button">Tiếp</button><button class="x" id="cqX" type="button" aria-label="Đóng">✕</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -459,6 +468,19 @@ async function copyImgs(nos){
   catch(e){try{await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);toast('Đã copy ảnh · dán bằng Ctrl+V')}catch(e2){toast('Không copy được: '+(e2.message||e2))}}
 }
 let cMode=localStorage.getItem('charlib_cmode')||'each';
+/* copy nhieu anh 1 lan: goi helper Windows qua link charlib: (tools/charlib-copy.ps1) */
+const isWin=/Win/i.test(navigator.userAgentData?.platform||navigator.platform||'');
+let hpNos=null;
+function runMulti(nos){const cs=D.filter(c=>nos.includes(c.no)&&c.ap).sort((a,b)=>a.no-b.no);
+  if(!cs.length){toast('Con đã chọn chưa có avatar');return}
+  location.href='charlib:copy/'+cs.map(c=>c.no).join(',');
+  toast(`Đang copy ${cs.length} ảnh… thấy thông báo "Da copy" thì Ctrl+V`)}
+function copyMulti(nos){if(!isWin){toast('Copy 1 lần chỉ chạy trên Windows · chuyển sang từng ảnh');return copyEach(nos)}
+  if(localStorage.getItem('charlib_helper')==='1')return runMulti(nos);
+  hpNos=nos;$('hp').classList.add('show');$('hpOk').focus()}
+$('hpOk').addEventListener('click',()=>{localStorage.setItem('charlib_helper','1');$('hp').classList.remove('show');if(hpNos)runMulti(hpNos);hpNos=null});
+$('hpX').addEventListener('click',()=>$('hp').classList.remove('show'));
+$('hp').addEventListener('click',e=>{if(e.target===$('hp'))$('hp').classList.remove('show')});
 const pngOf=c=>fetch(c.ap).then(r=>r.blob()).then(b=>b.type==='image/png'?b:new Blob([b],{type:'image/png'}));
 let CQ=null;
 async function copyOne(c,i,n){await navigator.clipboard.write([new ClipboardItem({'image/png':pngOf(c)})]);
@@ -472,15 +494,15 @@ async function copyEach(nos){const cs=D.filter(c=>nos.includes(c.no)&&c.ap).sort
 async function cqNext(){if(!CQ)return;if(CQ.i+1>=CQ.cs.length){CQ=null;$('cq').classList.remove('show');toast('Đã copy xong từng ảnh',true);return}
   CQ.i++;try{await copyOne(CQ.cs[CQ.i],CQ.i,CQ.cs.length)}catch(e){toast('Không copy được: '+(e.message||e))}}
 $('cqN').addEventListener('click',cqNext);$('cqX').addEventListener('click',()=>{CQ=null;$('cq').classList.remove('show')});
-const copySel=m=>{m=m||cMode;cMode=m;localStorage.setItem('charlib_cmode',m);return m==='each'&&sel.size>1?copyEach([...sel]):copyImgs([...sel])};
+const copySel=m=>{m=m||cMode;cMode=m;localStorage.setItem('charlib_cmode',m);return sel.size<2?copyImgs([...sel]):m==='multi'?copyMulti([...sel]):m==='each'?copyEach([...sel]):copyImgs([...sel])};
 $('cpy').addEventListener('click',e=>{if(sel.size<2)return copyImgs([...sel]);const r=$('cpy').getBoundingClientRect();
-  cmenu(r.left,r.top-130,[[icoC+`Từng ảnh riêng (${sel.size} ảnh)`+(cMode==='each'?' ✓':''),()=>copySel('each')],[icoC+'Ghép 1 tấm'+(cMode==='sheet'?' ✓':''),()=>copySel('sheet')]]);
+  cmenu(r.left,r.top-130,[[icoC+`Tất cả 1 lần (${sel.size} ảnh)`+(cMode==='multi'?' ✓':''),()=>copySel('multi')],[icoC+`Từng ảnh riêng (${sel.size} ảnh)`+(cMode==='each'?' ✓':''),()=>copySel('each')],[icoC+'Ghép 1 tấm'+(cMode==='sheet'?' ✓':''),()=>copySel('sheet')]]);
   const m=$('cmenu'),h=m.getBoundingClientRect().height;m.style.top=(r.top-h-8)+'px'});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'&&(sel.size||CQ)&&!getSelection().toString()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();CQ?cqNext():copySel()}});
 const icoC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 function cmenu(x,y,items){const m=$('cmenu');m.innerHTML='';items.forEach(([t,f,k])=>{const b=document.createElement('button');b.type='button';b.innerHTML=t+(k?`<kbd>${k}</kbd>`:'');b.onclick=()=>{m.classList.remove('show');f()};m.appendChild(b)});m.classList.add('show');const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-8)+'px';m.style.top=Math.min(y,innerHeight-r.height-8)+'px'}
 $('grid').addEventListener('contextmenu',e=>{const c=e.target.closest('.card');if(!c)return;e.preventDefault();const no=+c.dataset.no,inSel=sel.has(no)&&sel.size>1,it=[[icoC+'Copy ảnh này',()=>copyImgs([no])]];
-  if(inSel)it.push([icoC+`Copy ${sel.size} ảnh riêng`,()=>copySel('each'),cMode==='each'?'Ctrl+C':''],[icoC+`Copy ${sel.size} ảnh ghép 1 tấm`,()=>copySel('sheet'),cMode==='sheet'?'Ctrl+C':'']);
+  if(inSel)it.push([icoC+`Copy ${sel.size} ảnh 1 lần`,()=>copySel('multi'),cMode==='multi'?'Ctrl+C':''],[icoC+`Copy ${sel.size} ảnh riêng`,()=>copySel('each'),cMode==='each'?'Ctrl+C':''],[icoC+`Copy ${sel.size} ảnh ghép 1 tấm`,()=>copySel('sheet'),cMode==='sheet'?'Ctrl+C':'']);
   it.push([icoD+'Tải avatar',()=>get([no],'avt')],[icoD+'Tải FBX',()=>get([no],'fbx')]);cmenu(e.clientX,e.clientY,it)});
 addEventListener('pointerdown',e=>{if(!e.target.closest('#cmenu'))$('cmenu').classList.remove('show')});
 addEventListener('scroll',()=>$('cmenu').classList.remove('show'),true);
@@ -510,7 +532,7 @@ $('dl').addEventListener('click',e=>{const a=e.target.closest('[data-q]');if(a)s
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(queue.map(f=>dl(f.id)).join('\n'));toast(`Đã copy ${queue.length} link`)}catch(e){toast('Trình duyệt chặn copy')}});
 $('close').addEventListener('click',()=>$('ov').classList.remove('show'));
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))$('ov').classList.remove('show')});
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('ov').classList.remove('show');if(pend)done()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('ov').classList.remove('show');$('hp').classList.remove('show');if(pend)done()}});
 $('prog').addEventListener('click',e=>{if(e.target===$('prog')&&pend)done()});
 
 // marquee select
