@@ -1,0 +1,97 @@
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'), sec = (n) => n.toFixed(1).replace('.', ',') + ' giây', day = (t) => new Date(t * 1000).toLocaleDateString('vi-VN'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const get = (k, d) => { try { return localStorage[k] ?? d; } catch { return d; } }, put = (k, v) => { try { localStorage[k] = v; } catch {} };
+const J = (f) => fetch(f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
+let D, CH; try { [D, CH] = await Promise.all([J('data.json'), J('../anims/data.json').then((d) => d.chars)]); } catch (e) { $('#lead').textContent = 'Không tải được danh sách, kiểm tra mạng rồi mở lại trang.'; throw e; }
+const rank = (n) => { const i = ['idle', 'walk', 'run'].findIndex((x) => n.toLowerCase().startsWith(x)); return i < 0 ? 9 : i; };
+const ROOT = $('#drv').href, H = $('#home'), G = $('#grid'), L = $('#line'), Q = $('#q'), V3 = $('#v3');
+let P = null, tab = 'pet', zone = '', clip = '', view = get('duan_view', '3d'), who = +get('duan_who', 33), g3 = null, ln = null, spin = false, job = 0, box = null, y0 = 0;
+if (!CH.some((c) => c.id === who)) who = CH[0].id; if (!['3d', 'line', '2d'].includes(view)) view = '3d';
+let tt = 0; const toast = (t) => { const o = $('#toast'); o.textContent = t; o.style.display = 'flex'; clearTimeout(tt); tt = setTimeout(() => { o.style.display = 'none'; }, 2600); };
+const src = (p, u) => `av/${p.i}/${u.i}${u.s ? '.shot' : ''}.webp`, words = () => fold(Q.value).split(/\s+/).filter(Boolean), hit = (t, w) => w.every((x) => t.includes(x));
+const isPet = () => tab === 'pet', items = () => { const w = words(); return (isPet() ? P.u : P.q).filter((u) => (!zone || (u.g || 'Khác') === zone) && hit(u.f ??= fold(`${u.n} ${u.g} ${u.i}`), w)); };
+const mod = (f) => import(f).catch((e) => { console.error(e); toast('Máy này không mở được 3D, chuyển sang ảnh'); return null; });
+
+// ---- danh sach du an ----
+function home() {
+  const w = words(), l = D.map((p) => ({ p, m: w.length ? p.u.filter((u) => hit(u.f ??= fold(`${u.n} ${u.g} ${u.i}`), w)).length : 0 })).filter(({ p, m }) => !w.length || m || hit(fold(p.n), w));
+  H.innerHTML = l.map(({ p, m }, i) => { const pets = p.u.filter((u) => u.g !== 'Súng'), n = Math.min(4, pets.length), im = n ? [...Array(n)].map((_, k) => src(p, pets[Math.floor((k + .5) * pets.length / n)])) : ['../thumbs/' + String(CH[(i * 5 + 1) % CH.length].id).padStart(3, '0') + '.webp']; const c = [p.u.length ? p.u.length + ' con' : '', p.q.length ? p.q.length + ' anim người' : ''].filter(Boolean).join(' · ');
+    return `<a class="pj" href="#${p.i}" style="--i:${i}"><span class="dt">${day(p.m)}</span><div class="cv n${im.length}">${im.map((s, k) => `<img src="${s}" alt="" loading="lazy" style="--k:${k}">`).join('')}</div><div class="tx"><b>${esc(p.n)}</b><small>${c}${m ? ` · ${m} con khớp` : ''}</small></div></a>`; }).join('') || '<div class="empty">Không có dự án hay con nào khớp.</div>';
+}
+// ---- trong 1 du an ----
+const chip = (a, t, on, n) => `<button class="chip" type="button" ${a} aria-pressed="${!!on}">${esc(t)}${n ? `<span>${n}</span>` : ''}</button>`;
+function bars() {
+  $('#tab').innerHTML = `<button type="button" data-t="pet" aria-pressed="${isPet()}">Các con<span>${P.u.length}</span></button><button type="button" data-t="q" aria-pressed="${!isPet()}">Anim người<span>${P.q.length}</span></button>`; $('#tab').hidden = !P.u.length || !P.q.length;
+  $$('#view button').forEach((b) => { b.hidden = b.dataset.v === 'line' && !isPet(); b.setAttribute('aria-pressed', b.dataset.v === (isPet() || view !== 'line' ? view : '3d')); }); $('#who').hidden = isPet();
+  const a = isPet() ? P.u : P.q, z = new Map(); for (const u of a) z.set(u.g || 'Khác', (z.get(u.g || 'Khác') || 0) + 1); $('#zones').innerHTML = z.size > 1 ? chip('data-z=""', 'Tất cả', !zone, a.length) + [...z].map(([n, c]) => chip(`data-z="${esc(n)}"`, n, zone === n, c)).join('') : '';
+  const k = new Map(); if (isPet()) for (const u of P.u) for (const n of new Set(u.c.map((c) => c[0]))) k.set(n, (k.get(n) || 0) + 1); const min = P.u.length > 12 ? 3 : P.u.length > 3 ? 2 : 1, top = [...k].filter(([, c]) => c >= min).sort((x, y) => y[1] - x[1]).slice(0, 14).sort((x, y) => rank(x[0]) - rank(y[0]) || y[1] - x[1]); if (clip && !top.some(([n]) => n === clip)) clip = '';
+  $('#runs').innerHTML = view !== '2d' && top.length > 1 ? '<span class="lb">Cho tất cả chạy:</span>' + top.map(([n, c]) => chip(`data-r="${esc(n)}"`, n, clip ? clip === n : n === (top.find(([x]) => /idle/i.test(x)) || top[0])[0], c < P.u.length ? c : 0)).join('') : '';
+}
+function cards() {
+  const l = items(), c = CH.find((x) => x.id === who); G.innerHTML = l.map((u) => isPet() ? `<button class="card" type="button" data-id="${esc(u.i)}"><div class="ph"><img src="${src(P, u)}" alt="" loading="lazy">${u.c.length ? `<span class="sg">${u.c.length} anim</span>` : ''}</div><div class="nm">${esc(u.n)}</div><div class="sub"><span>${esc(u.g || P.n)}</span></div></button>`
+    : `<button class="card" type="button" data-id="${esc(u.i)}"><div class="ph"><img src="${c.a}" alt="" loading="lazy"><span class="sg">${u.l ? 'Lặp' : '1 lần'}</span></div><div class="nm">${esc(u.n)}</div><div class="sub"><span>${esc(u.g)}</span><span>${sec(u.d)}</span></div></button>`).join('') || `<div class="empty">Không có gì khớp với "${esc(Q.value)}".</div>`;
+}
+function stop() { job++; g3?.stop(); g3 = null; ln?.stop(); ln = null; L.replaceChildren(); }
+async function show(fresh = true) { // ve lai phan than theo tab, khu, o tim, cach xem
+  const line = isPet() && view === 'line'; G.hidden = line; L.hidden = !line; $('#szb').hidden = line; if (line) G.replaceChildren(); else cards(); if (!fresh && g3 && !line) return g3.sync(); stop(); const n = job;
+  if (view === '2d') return; if (line) { const l = items(); if (!l.length) return void (L.innerHTML = '<div class="ld">Không có con nào khớp</div>'); const m = await mod('./line.js'); if (n !== job) return; if (!m) return setView('2d');
+    await document.fonts?.load('600 50px Fredoka').catch(() => 0); if (n !== job) return; try { ln = m.lineup(L, { p: P, list: l, clip, calm, paused: () => !!box?.on, onpick: async (u) => { if (document.fullscreenElement) await document.exitFullscreen().catch(() => 0); open(u); } }); } catch (e) { console.error(e); toast('Máy này không mở được 3D, chuyển sang ảnh'); return setView('2d'); } ln.spin(spin);
+    L.insertAdjacentHTML('beforeend', `<p class="ht">Kéo để xoay, lăn chuột để phóng to, bấm vào con nào để mở con đó</p><div class="tl"><button class="btn" type="button" data-l="spin" aria-pressed="${spin}">Tự xoay</button><button class="btn" type="button" data-l="fit">Xem hết</button><button class="btn" type="button" data-l="full">Toàn màn hình</button></div>`); return; }
+  const [g, o] = await Promise.all([mod('../anims/js/grid3d.js'), mod('./load.js')]); if (n !== job) return; if (!g || !o) return setView('2d'); const p = P, by = new Map((isPet() ? p.u : p.q).map((u) => [u.i, u])), pet = isPet(), w = who;
+  try { g3 = g.grid3d({ grid: G, calm, par: 4, paused: () => !!box?.on, has: (i) => by.has(i), async load(i, s, giu) { const a = new o.Actor(s), u = by.get(i); giu(a); if (pet) { if (!await o.pet(a, p, u)) throw new Error('khong nap duoc'); o.run(a, o.find(u, clip)); } else { if (!await o.human(a, w)) throw new Error('khong nap duoc'); a.pivot.visible = false; const r = await o.act(a, u); if (r.error) throw new Error(r.error); } return a; } }); g3.run = () => { for (const [i, e] of g3.all) if (e.ok) o.run(e.a, o.find(by.get(i), clip)); }; }
+  catch (e) { console.error(e); toast('Máy này không mở được 3D, chuyển sang ảnh'); setView('2d'); }
+}
+function setView(v) { view = v; put('duan_view', v); bars(); show(); if (v === 'line') { const y = $('.bar').offsetTop; if (scrollY < y) scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); } }
+document.addEventListener('fullscreenchange', () => { const b = $('[data-l=full]', L); if (b) b.textContent = document.fullscreenElement ? 'Thu nhỏ' : 'Toàn màn hình'; setTimeout(() => ln?.fit(), 120); });
+function route() {
+  const [a, b, c] = decodeURIComponent(location.hash.slice(1)).split('/'), p = D.find((x) => x.i === a) || null, same = p === P && P; if (box?.on) box.close(true);
+  const t = p && (b === 'nguoi' || !p.u.length) && p.q.length ? 'q' : 'pet';
+  if (!same || t !== tab) { if (!P && p) y0 = scrollY; stop(); const had = P; P = p; tab = t; zone = clip = ''; if (!p) Q.value = ''; else if (!p.u.some((u) => hit(u.f ??= fold(`${u.n} ${u.g} ${u.i}`), words()))) Q.value = '';
+    H.hidden = !!p; $('#back').hidden = !p; for (const s of ['#tab', '#view', '#szb', '#who', '#zones', '#runs']) $(s).hidden = !p; G.hidden = L.hidden = true; $('#h1').textContent = p ? p.n : 'Các dự án'; document.title = p ? p.n + ' · Các dự án' : 'Các dự án'; $('#drv').href = p?.d ? 'https://drive.google.com/drive/folders/' + p.d : ROOT; Q.placeholder = p ? 'Tìm trong dự án…' : 'Tìm dự án hoặc tên con…';
+    $('#lead').textContent = p ? [p.u.length ? p.u.length + ' con' : '', p.q.length ? p.q.length + ' anim người' : '', 'cập nhật ' + day(p.m)].filter(Boolean).join(' · ') : `${D.length} dự án gần nhất · ${D.reduce((s, x) => s + x.u.length, 0)} con · ${new Set(D.flatMap((x) => x.q.map((q) => q.i))).size} anim người, xem 3D ngay trên web`;
+    if (p) { bars(); show(); scrollTo(0, 0); } else { home(); scrollTo(0, had ? y0 : 0); } }
+  const id = b === 'nguoi' ? c : b; if (p && id) { const u = (t === 'pet' ? p.u : p.q).find((x) => x.i === id); if (u) open(u); }
+}
+const base = () => '#' + P.i + (isPet() || !P.u.length ? '' : '/nguoi');
+// ---- khung xem 1 con ----
+const link = (u) => base() + (isPet() ? '/' : P.u.length ? '/' : '/nguoi/') + u.i;
+async function open(u) { if (!box) box = viewer(); box.open(u); }
+function viewer() {
+  const q = (s) => $(s, V3), stage = q('.v3s'), pv = q('.v3p'), side = q('.v3c'), bar = q('.v3t'), sk = q('.v3t input'), pl = q('[data-k=play]'), tm = q('.v3f'), back = $$('body>header,body>.bar,body>main'); let v = null, o = null, cur = null, ci = -1, n = 0, from = null, rot = false, bone = false, sp = 1;
+  const self = { on: false, open: start, close, get v() { return v; }, get cur() { return cur; }, get ci() { return ci; } };
+  const mark = () => { $$('[data-cl]', side).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.cl === ci)); $$('[data-q]', side).forEach((b) => b.setAttribute('aria-pressed', b.dataset.q === cur.i)); }, state = () => { pl.textContent = v?.playing ? 'Dừng' : 'Phát'; bar.classList.toggle('off', !v?.action); };
+  function info() { const p = isPet(); q('.v3n').textContent = cur.n; q('.v3i').textContent = `${P.n}${cur.g ? ' · ' + cur.g : ''}${p ? '' : ` · ${cur.l ? 'lặp' : '1 lần'} · ${sec(cur.d)}`}`; $('#v3drv').href = P.d ? 'https://drive.google.com/drive/folders/' + P.d : ROOT;
+    side.innerHTML = (cur.w ? `<p class="warn">${esc(cur.w)}</p>` : '') + (p ? cur.c.length ? `<h3>Anim của con này <span>(${cur.c.length})</span></h3><div class="v3l">${cur.c.map((c, i) => [c, i]).sort((a, b) => rank(a[0][0]) - rank(b[0][0]) || a[1] - b[1]).map(([c, i]) => chip(`data-cl="${i}"`, c[0] + (c[1] ? '' : ' (1 lần)'), i === ci)).join('')}${chip('data-cl="-1"', 'Dáng gốc', ci < 0)}</div>` : '<p>Con này chỉ có model, chưa có anim.</p>'
+      : `<h3>Xem trên nhân vật</h3><div class="who">${CH.map((c) => `<button type="button" data-w="${c.id}" title="${esc(c.n)}" aria-label="${esc(c.n)}" aria-pressed="${c.id === who}"><img src="${c.a}" alt="" loading="lazy"></button>`).join('')}</div><h3>Anim người trong dự án</h3><div class="v3l">${P.q.map((x) => chip(`data-q="${esc(x.i)}"`, x.n, x === cur)).join('')}</div>`); }
+  async function load() {
+    const m = ++n, u = cur, p = isPet(); pv.src = p ? src(P, u) : CH.find((c) => c.id === who).a; pv.classList.remove('off'); ci = p ? (o ? o.find(u, clip) : -1) : 0; info(); bar.classList.add('off'); history.replaceState(null, '', link(u));
+    try { const [l, w] = await Promise.all([import('./load.js'), import('../anims/js/viewer.js')]); if (m !== n || !self.on) return; o = l; if (!v) { v = new w.Viewer(stage); v.onclip = v.onstate = state; v.speed = sp; v.c.autoRotate = rot; v.showSkel = bone; v.onframe = (t, d) => { if (!d) return; if (document.activeElement !== sk || v.playing) sk.value = t / d * 1000; const s = `${t.toFixed(1).replace('.', ',')} / ${sec(d)}`; if (tm.textContent !== s) tm.textContent = s; }; } const x = v;
+      if (p) { if (!await o.pet(x, P, u, { keepCam: !!x.file }) || m !== n || x !== v) return; pv.classList.add('off'); ci = o.find(u, clip); o.run(x, ci); } else { if (x.file !== 'ch' + who) { if (!await o.human(x, who, { keepCam: !!x.file }) || m !== n || x !== v) return; } pv.classList.add('off'); const r = await o.act(x, u); if (m !== n || r.stale) return; if (r.error) toast(r.error); } mark(); state(); }
+    catch (e) { console.error(e); if (m !== n) return; v?.dispose(); v = null; toast('Không mở được 3D, thử lại sau'); }
+  }
+  function start(u) { cur = u; if (!self.on) { self.on = true; from = document.activeElement; const w = innerWidth - document.documentElement.clientWidth; document.documentElement.style.overflow = 'hidden'; document.body.style.paddingRight = w ? w + 'px' : ''; back.forEach((e) => { e.inert = true; }); V3.classList.add('show'); V3.focus({ preventScroll: true }); } load(); }
+  function close(quiet) { if (!self.on) return; self.on = false; n++; v?.dispose(); v = null; V3.classList.remove('show'); document.documentElement.style.overflow = document.body.style.paddingRight = ''; back.forEach((e) => { e.inert = false; }); if (quiet !== true) history.replaceState(null, '', base()); from?.focus?.({ preventScroll: true }); }
+  const step = (d) => { let l = items(); if (!l.includes(cur)) l = isPet() ? P.u : P.q; const i = l.indexOf(cur); cur = l[(i + d + l.length) % l.length]; load(); };
+  sk.addEventListener('input', () => { if (!v?.action) return; v.playing = false; v.seek(sk.value / 1000 * v.dur); state(); });
+  V3.addEventListener('click', async (e) => {
+    if (e.target === V3) return close(); const b = e.target.closest('button'); if (!b) return; const on = (x) => b.setAttribute('aria-pressed', x);
+    if (b.dataset.cl !== undefined) { if (!v?.model || !o) return; ci = +b.dataset.cl; o.run(v, ci); mark(); return state(); } if (b.dataset.q) { cur = P.q.find((x) => x.i === b.dataset.q); return load(); } if (b.dataset.w) return pick(+b.dataset.w);
+    if (b.dataset.sp) { sp = +b.dataset.sp; if (v) v.speed = sp; $$('[data-sp]', V3).forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+    switch (b.dataset.k) { case 'x': close(); break; case 'prev': step(-1); break; case 'next': step(1); break; case 'play': v?.toggle(); break; case 'rot': rot = !rot; if (v) v.c.autoRotate = rot; on(rot); break; case 'skel': bone = !bone; v?.skeleton(bone); on(bone); break; case 'cam': v?.view(); break;
+      case 'link': try { await navigator.clipboard.writeText(location.href.split('#')[0] + link(cur)); toast('Đã copy link'); } catch { toast('Trình duyệt chặn copy, lấy link trên thanh địa chỉ'); } } });
+  addEventListener('keydown', (e) => { if (!self.on) return; const k = e.key, inp = e.target.tagName === 'INPUT'; if (k === 'Escape') close(); else if (/^Arrow(Left|Right)$/.test(k) && !inp) step(k === 'ArrowLeft' ? -1 : 1); else if (k === ' ' && e.target.tagName !== 'BUTTON') v?.toggle(); else return; e.preventDefault(); }, true);
+  return self;
+}
+function pick(id) { who = id; put('duan_who', id); $('#who').value = id; if (!isPet() && P) show(); if (box?.on) box.open(box.cur); }
+// ---- thao tac ----
+$('#who').innerHTML = CH.map((c) => `<option value="${c.id}">Nhân vật: ${esc(c.n)}</option>`).join(''); $('#who').value = who; $('#who').onchange = (e) => pick(+e.target.value);
+$('#tab').onclick = (e) => { const t = e.target.closest('[data-t]')?.dataset.t; if (t && t !== tab) location.hash = P.i + (t === 'q' ? '/nguoi' : ''); };
+$('#view').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== view) setView(b.dataset.v); };
+$('#zones').onclick = (e) => { const b = e.target.closest('[data-z]'); if (!b) return; zone = b.dataset.z; bars(); show(false); };
+$('#runs').onclick = (e) => { const b = e.target.closest('[data-r]'); if (!b) return; clip = b.dataset.r; $$('#runs .chip').forEach((x) => x.setAttribute('aria-pressed', x === b)); g3?.run?.(); ln?.clip(clip); };
+G.onclick = (e) => { const c = e.target.closest('.card'); if (c) open((isPet() ? P.u : P.q).find((u) => u.i === c.dataset.id)); };
+L.addEventListener('grab', () => { if (spin) { spin = false; $('[data-l=spin]', L)?.setAttribute('aria-pressed', false); } }); L.onclick = (e) => { const b = e.target.closest('[data-l]'); if (!b || !ln) return; if (b.dataset.l === 'fit') ln.fit(); else if (b.dataset.l === 'full') document.fullscreenElement ? document.exitFullscreen() : L.requestFullscreen?.().catch(() => toast('Trình duyệt không cho mở toàn màn hình')); else { spin = !spin; ln.spin(spin); b.setAttribute('aria-pressed', spin); } };
+let qt = 0; Q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => P ? show(false) : home(), 140); };
+const S = $('#sz'), size = () => G.style.setProperty('--s', S.value + 'px'); S.value = get('duan_sz', 200); size(); S.oninput = () => { size(); put('duan_sz', S.value); };
+addEventListener('hashchange', route); route();
+window.__d = { D, get g3() { return g3; }, get ln() { return ln; }, get box() { return box; }, get P() { return P; } };

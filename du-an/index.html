@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Các dự án</title>
+<meta name="description" content="Xem 3D pet và anim người của 18 dự án gần nhất.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a3c'/%3E%3Cpath fill='%23fff' d='M8 9h7v6H8zm9 0h7v6h-7zM8 17h7v6H8zm9 0h7v6h-7z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script>try{const b=localStorage.charlib_bg;if(b)document.documentElement.dataset.bg=b}catch(e){}</script>
+<script type="importmap">{"imports":{"three":"../anims/vendor/three.module.js","three/addons/":"../anims/vendor/jsm/","gsap":"../anims/vendor/gsap/index.js"}}</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div><a class="back" id="back" href="#" hidden>← Tất cả dự án</a><h1 id="h1">Các dự án</h1><p id="lead">Đang tải danh sách…</p></div>
+  <div class="links"><a class="btn w" id="drv" href="https://drive.google.com/drive/folders/1KIS0PN-II0-CotOgZPbmQ1Wy-Ll5Bo0H" target="_blank" rel="noopener">Mở thư mục Drive</a><a class="btn o" href="../">Thư viện nhân vật</a><a class="btn o" href="../anims/">Thư viện anim</a></div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="seg p" id="tab" role="group" aria-label="Loại" hidden></div>
+  <div class="search"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Tìm dự án hoặc tên con…" aria-label="Tìm"></div>
+  <select id="who" aria-label="Xem anim trên nhân vật" hidden></select>
+  <div class="seg p" id="view" role="group" aria-label="Cách xem" hidden><button type="button" data-v="3d">Lưới 3D</button><button type="button" data-v="line">Dàn hàng</button><button type="button" data-v="2d">Ảnh</button></div>
+  <div class="size" id="szb" hidden><span>Cỡ</span><input id="sz" type="range" min="120" max="360" step="10" value="200" aria-label="Kích thước thẻ"></div>
+</div></div>
+<main class="wrap">
+  <div class="chips" id="zones" role="group" aria-label="Lọc theo khu"></div>
+  <div class="chips run" id="runs" role="group" aria-label="Anim cho tất cả"></div>
+  <div id="home"></div><div id="grid" hidden></div><div id="line" hidden></div>
+</main>
+<div class="ov" id="v3" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="v3n"><div class="v3d">
+  <div class="v3s"><img class="v3p" alt=""><button class="v3a" style="left:14px" data-k="prev" type="button" aria-label="Con trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button class="v3a" style="right:14px" data-k="next" type="button" aria-label="Con sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    <div class="v3t off"><button type="button" data-k="play">Dừng</button><input type="range" min="0" max="1000" value="0" aria-label="Tua anim"><span class="v3f"></span></div></div>
+  <div class="v3r"><h2 class="v3n" id="v3n"></h2><p class="v3i"></p><div class="v3c"></div>
+    <div class="v3k"><button class="chip" type="button" data-sp=".25" aria-pressed="false">0,25x</button><button class="chip" type="button" data-sp=".5" aria-pressed="false">0,5x</button><button class="chip" type="button" data-sp="1" aria-pressed="true">1x</button><button class="chip" type="button" data-k="rot" aria-pressed="false">Tự xoay</button><button class="chip" type="button" data-k="skel" aria-pressed="false">Hiện xương</button><button class="chip" type="button" data-k="cam">Về góc nhìn</button></div>
+    <div class="v3b"><button class="btn g" type="button" data-k="link">Copy link</button><a class="btn g" id="v3drv" target="_blank" rel="noopener">Mở Drive</a></div></div>
+  <button class="v3x" type="button" data-k="x" aria-label="Đóng">✕</button>
+</div></div>
+<div id="toast" role="status"></div>
+<noscript>Trang này cần bật JavaScript.</noscript>
+<script type="module" src="main.js"></script>
+</body></html>

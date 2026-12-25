@@ -10,7 +10,8 @@ const fileUrl = (f) => /^https?:/.test(f) ? encodeURI(f).replace(/#/g, '%23') : 
 
 const PX = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 // file: duong dan, hoac { key, get(): ArrayBuffer, tex(ten anh): url, fb: url du phong }
-function loadFbx(file, tex) { // tex: anh mau cua nhan vat; khong co thi chi lay xuong
+function loadFbx(file, tex) { if (file.group) return file.group(); // du lieu da nen san (pack3d.js)
+  // tex: anh mau cua nhan vat; khong co thi chi lay xuong
   if (file.get) return file.get().then((b) => new Promise((ok, no) => { let g; const man = new THREE.LoadingManager(() => g && ok(g)); man.setURLModifier((u) => /^(blob|data):/.test(u) ? u : tex && file.tex?.(u) || PX); man.itemStart('fbx'); try { g = new FBXLoader(man).parse(b, ''); } catch (e) { return no(e); } man.itemEnd('fbx'); }));
   const own = fileUrl(file), man = new THREE.LoadingManager();
   man.setURLModifier((u) => u === own ? u : tex || PX);
@@ -18,7 +19,7 @@ function loadFbx(file, tex) { // tex: anh mau cua nhan vat; khong co thi chi lay
 }
 
 // nhieu nhan vat cung can 1 clip: dung chung 1 lan tai (FileLoader gop yeu cau trung url nen tai song song se treo)
-function loadClip(file, ck, take) {
+export function loadClip(file, ck, take) {
   if (!clipWait.has(ck)) clipWait.set(ck, (async () => { const g = await loadFbx(file); const takes = (g.animations || []).filter((x) => x.duration > 0), src = takes[take] || guess(g, takes) || [...takes].sort((x, y) => y.tracks.length - x.tracks.length || y.duration - x.duration)[0], a = src && trim(src); g.updateMatrixWorld(true); let hip = 0; const names = new Set(); g.traverse((o) => { if (o.isBone) { names.add(o.name); if (!hip && /hips|pelvis/i.test(o.name)) hip = Math.abs(o.position.length()); } }); g.traverse((o) => { o.geometry?.dispose(); }); const e = { a, hip, names, g, sk: pose(g), takes: takes.map((x) => [x.name.replace(/^.*\|/, ''), x.duration]), ti: takes.indexOf(src) }; if (a) e.st = still(a, e.sk); clipCache.set(ck, e); if (clipCache.size > 60) clipCache.delete(clipCache.keys().next().value); return e; })().finally(() => clipWait.delete(ck))); return clipWait.get(ck);
 }
 // Mot nhan vat trong canh s: nap model, dat vua khung, chay clip. Khong co khung nhin (trang chinh ve nhieu con tren 1 WebGL)
@@ -26,7 +27,7 @@ export class Actor {
   constructor(s) { this.s = s; this.speed = 1; this.playing = true; this.loop = true; this.seq = 0; }
   busy() {}
   shown() {}
-  clear() { this.stop(); if (this.skel) { this.s.remove(this.skel); this.skel.dispose(); this.skel = null; } if (this.pivot) { this.s.remove(this.pivot); this.pivot.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } }); } this.pivot = this.model = null; }
+  clear() { this.stop(); if (this.skel) { this.s.remove(this.skel); this.skel.dispose(); this.skel = null; } if (this.pivot) { this.s.remove(this.pivot); this.pivot.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) { if (!m?.map?.userData.keep) m?.map?.dispose(); m?.dispose(); } }); } this.pivot = this.model = null; }
   stop() { this.mix?.stopAllAction(); if (this.mix && this.model) this.mix.uncacheRoot(this.model); this.mix = this.action = null; this.dur = 0; }
   async load(file, { keepCam = false, tex } = {}) {
     const n = ++this.seq; this.busy('Đang tải nhân vật'); let g;
@@ -40,6 +41,10 @@ export class Actor {
     if (n !== this.seq || this.dead) return false;
     this.hasMesh = false; g.traverse((o) => { if (o.isMesh) this.hasMesh = true; }); this.model = g; this.place(); this.busy(null);
     this.shown(keepCam); return true;
+  }
+  async put(get, { keepCam = false, key: k = '' } = {}) { // get(): Promise<Group> da san vat lieu
+    const n = ++this.seq; this.busy('Đang tải model'); let g; try { g = await get(); } catch (e) { console.error(e); if (n === this.seq) { this.clear(); this.busy('Không tải được model, thử lại sau'); } return false; }
+    if (n !== this.seq || this.dead) return false; this.clear(); this.file = k; this.hasMesh = true; this.model = g; this.place(); this.busy(null); this.shown(keepCam); return true;
   }
   place() {
     const g = this.model, p = this.pivot = new THREE.Group(); p.add(g); g.updateMatrixWorld(true); const b = new THREE.Box3();
@@ -65,8 +70,11 @@ export class Actor {
       if (bone) hit.add(key(nm).replace(/^bind/, '')); if (cross && pr === 'scale') continue; if (cross && pr === 'position') { if (!/hips|pelvis/i.test(nm)) continue; const h = this.rest.get(o)?.[0].length() || 0, r = hk || (e.hip && h ? h / e.hip : 1); if (Math.abs(r - 1) > .01) { const c = t.clone(); c.values = c.values.map((v) => v * r); c.name = o.uuid + '.' + pr; tr.push(c); continue; } }
       const c = t.clone(); c.name = o.uuid + '.' + pr; tr.push(c); }
     if (tr.length < 3 || (cross && miss > tr.length * 2 && !['hips', 'spine', 'head', 'leftarm', 'rightarm', 'leftupleg', 'rightupleg', 'leftleg', 'rightleg'].every((k) => hit.has(k)))) return { error: 'Clip này dùng bộ xương khác model đang chọn' };
+    return this.run(tr, e.a.name, loop, e);
+  }
+  run(tr, name, loop = true, e = {}) { // tr: track theo uuid cua xuong trong model nay
     this.stop(); for (const [o, [p, q, s]] of this.rest) if (o !== this.model) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); }
-    const c = new THREE.AnimationClip(e.a.name, -1, tr); this.mix = new THREE.AnimationMixer(this.model); this.action = this.mix.clipAction(c); this.loop = loop; this.action.setLoop(THREE.LoopRepeat); this.action.play(); this.dur = c.duration; this.playing = true; this.mix.update(0); this.keys = keyMap(c); this.onclip?.(); return { dur: c.duration, takes: e.takes, ti: e.ti };
+    const c = new THREE.AnimationClip(name, -1, tr); this.mix = new THREE.AnimationMixer(this.model); this.action = this.mix.clipAction(c); this.loop = loop; this.action.setLoop(THREE.LoopRepeat); this.action.play(); this.dur = c.duration; this.playing = true; this.mix.update(0); this.keys = keyMap(c); this.onclip?.(); return { dur: c.duration, takes: e.takes, ti: e.ti };
   }
   bind() { this.cseq = (this.cseq || 0) + 1; this.stop(); if (this.model) for (const [o, [p, q, s]] of this.rest) if (o !== this.model) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } this.keys = []; this.onclip?.(); } // ve dang goc
   seek(t) { if (!this.action) return; this.action.time = Math.max(0, Math.min(this.dur - 1e-4, t)); this.mix.update(0); }

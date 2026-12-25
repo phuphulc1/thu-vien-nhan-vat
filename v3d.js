@@ -6,7 +6,7 @@ const [K, AN] = await Promise.all([J('c3d/data.json'), J('anims/data.json')]), b
 const nice = (s) => s.replace(/_/g, ' '), sec = (n) => n.toFixed(1).replace('.', ',');
 export function create({ box, list, find, esc, get, copy, toast }) {
   const q = (s) => box.querySelector(s), stage = q('.v3s'), pv = q('.v3p'), side = q('.v3c'), bar = q('.v3t'), sk = q('.v3t input'), pl = q('[data-k=play]'), tm = q('.v3f');
-  const back = document.querySelectorAll('body>header,body>.help,body>.bar,body>main,#dock'); let v = null, cur = null, vi = 0, clip = null, n = 0, from = null, rot = false;
+  const back = document.querySelectorAll('body>header,body>.help,body>.bar,body>main,#dock'); let v = null, cur = null, vi = 0, clip = null, n = 0, from = null, rot = false, bone = false;
   const mark = () => side.querySelectorAll('[data-cl]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cl === clip));
   const state = () => { pl.textContent = v?.playing ? 'Dừng' : 'Phát'; bar.classList.toggle('off', !v?.action); };
   function info() {
@@ -19,7 +19,7 @@ export function create({ box, list, find, esc, get, copy, toast }) {
     const m = ++n, c = cur, k = K[c.no]; clip = null; pv.src = c.ap || c.th || ''; pv.alt = nice(c.name); pv.classList.remove('off'); info(); bar.classList.add('off');
     if (!k) { v?.dispose(); v = null; return; }
     try {
-      if (!v) { v = new Viewer(stage); v.onclip = v.onstate = state; v.onframe = (t, D) => { if (!D) return; if (document.activeElement !== sk || v.playing) sk.value = t / D * 1000; const s = `${sec(t)} / ${sec(D)} giây`; if (tm.textContent !== s) tm.textContent = s; }; v.c.autoRotate = rot; }
+      if (!v) { v = new Viewer(stage); v.onclip = v.onstate = state; v.onframe = (t, D) => { if (!D) return; if (document.activeElement !== sk || v.playing) sk.value = t / D * 1000; const s = `${sec(t)} / ${sec(D)} giây`; if (tm.textContent !== s) tm.textContent = s; }; v.c.autoRotate = rot; v.skeleton(bone); }
       const f = models(k)[vi], w = v, ok = await w.load(src(c.no, k, f), { tex: src(c.no, k, f).fb, keepCam: !!w.file }); if (m !== n || w !== v) return; if (!ok) return;
       pv.classList.add('off'); const id = idleOf(k, f); if (id && await play(id, true) || m !== n) return; await play(basic[0].p, true);
     } catch (e) { console.error(e); if (m !== n) return; v?.dispose(); v = null; toast('Máy này không mở được 3D'); }
@@ -38,7 +38,7 @@ export function create({ box, list, find, esc, get, copy, toast }) {
     if (b.dataset.v) { vi = +b.dataset.v; load(); } else if (b.dataset.cl !== undefined) play(b.dataset.cl);
     const on = (x) => b.setAttribute('aria-pressed', x);
     switch (b.dataset.k) { case 'x': close(); break; case 'prev': step(-1); break; case 'next': step(1); break; case 'play': v?.toggle(); break; case 'fbx': get([cur.no], 'fbx'); break; case 'avt': get([cur.no], 'avt'); break; case 'copy': copy([cur.no]); break;
-      case 'rot': rot = !rot; if (v) v.c.autoRotate = rot; on(rot); break; case 'skel': if (v) { v.skeleton(!v.showSkel); on(v.showSkel); } break; case 'cam': v?.view(); break; }
+      case 'rot': rot = !rot; if (v) v.c.autoRotate = rot; on(rot); break; case 'skel': bone = !bone; v?.skeleton(bone); on(bone); break; case 'cam': v?.view(); break; }
   });
   addEventListener('keydown', (e) => { // chay truoc phim tat cua trang ben duoi
     if (!box.classList.contains('show')) return; const k = e.key, inp = e.target.tagName === 'INPUT';
