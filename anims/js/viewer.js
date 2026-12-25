@@ -9,7 +9,9 @@ const clipCache = new Map(), rigCache = new Map();
 const fileUrl = (f) => f.split('/').map(encodeURIComponent).join('/');
 
 const PX = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+// file: duong dan, hoac { key, get(): ArrayBuffer, tex(ten anh): url, fb: url du phong }
 function loadFbx(file, tex) { // tex: anh mau cua nhan vat; khong co thi chi lay xuong
+  if (file.get) return file.get().then((b) => new Promise((ok, no) => { let g; const man = new THREE.LoadingManager(() => g && ok(g)); man.setURLModifier((u) => /^(blob|data):/.test(u) ? u : tex && file.tex?.(u) || PX); man.itemStart('fbx'); try { g = new FBXLoader(man).parse(b, ''); } catch (e) { return no(e); } man.itemEnd('fbx'); }));
   const own = fileUrl(file), man = new THREE.LoadingManager();
   man.setURLModifier((u) => u === own ? u : tex || PX);
   return new Promise((ok, no) => { let g; const done = () => g && ok(g); man.onLoad = done; const L = new FBXLoader(man); L.load(own, (r) => { g = r; }, undefined, no); });
@@ -40,11 +42,12 @@ export class Viewer {
   async load(file, { keepCam = false, tex } = {}) {
     const n = ++this.seq; this.busy('Đang tải nhân vật'); let g;
     try { g = await loadFbx(file, tex); } catch (e) { console.error(e); if (n === this.seq) { this.clear(); this.busy('Không tải được nhân vật, thử lại sau'); } return false; }
-    if (n !== this.seq || this.dead) return false; this.clear(); this.file = file;
+    if (n !== this.seq || this.dead) return false; this.clear(); this.file = file.key || file;
     const conv = new Map(); let fb;
     const std = (m) => { if (conv.has(m)) return conv.get(m); const has = m.map?.image, cut = has && (m.transparent || m.alphaMap || m.opacity < 1); const q = new THREE.MeshStandardMaterial({ name: m.name, color: has ? 0xffffff : m.color, map: has ? m.map : null, roughness: .82, metalness: 0, side: THREE.DoubleSide, alphaTest: cut ? .4 : 0, vertexColors: !has && m.vertexColors }); if (q.map) { q.map.colorSpace = THREE.SRGBColorSpace; q.map.anisotropy = 4; } else (fb ??= []).push(q); conv.set(m, q); return q; };
     g.traverse((o) => { if (o.isLight || o.isCamera) o.visible = false; if (!o.isMesh) return; if (/HumanoidRootPart|(Outer|Inner)Cage/i.test(o.name)) o.visible = false; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.material = Array.isArray(o.material) ? o.material.map(std) : std(o.material); });
-    if (fb) try { const t = await new THREE.TextureLoader().loadAsync(tex); t.colorSpace = THREE.SRGBColorSpace; for (const m of fb) { m.map = t; m.color.set(0xffffff); m.vertexColors = false; m.needsUpdate = true; } } catch {}
+    if (fb) { const all = fb.length === conv.size, got = new Map(), one = (u) => { if (!got.has(u)) got.set(u, new THREE.TextureLoader().loadAsync(u).then((t) => { t.colorSpace = THREE.SRGBColorSpace; return t; }).catch(() => null)); return got.get(u); }; // vat lieu khong co anh trong file: file.mat chon anh theo ten vat lieu, khong co thi giu mau tron. Lop vien (outline) an di; da khong co mau trong FBX thi dung mau da sang
+      for (const m of fb) { if (file.mat && /outline/i.test(m.name)) { m.visible = false; continue; } if (file.mat && !all && /^skin/i.test(m.name)) { m.color.set(0xf3d3c0); m.vertexColors = false; m.needsUpdate = true; continue; } const u = file.mat ? file.mat(m.name) || (all ? file.fb : null) : tex, t = u && await one(u); if (!t) continue; m.map = t; m.color.set(0xffffff); m.vertexColors = false; m.needsUpdate = true; } }
     if (n !== this.seq || this.dead) return false;
     this.hasMesh = false; g.traverse((o) => { if (o.isMesh) this.hasMesh = true; }); this.model = g; this.place(); this.busy(null);
     if (!keepCam) { this.view(true); } gsap.fromTo(this.pivot.rotation, { y: -1.1 }, { y: 0, duration: .9, ease: 'power3.out' }); gsap.fromTo(this.rings.scale, { x: .5, z: .5 }, { x: 1, z: 1, duration: .8, ease: 'expo.out' }); return true;
@@ -62,7 +65,7 @@ export class Viewer {
   skeleton(on) { this.showSkel = !!on; if (this.skel) { this.s.remove(this.skel); this.skel.dispose(); this.skel = null; } if (on && this.model) { this.skel = new THREE.SkeletonHelper(this.model); this.skel.material.depthTest = false; this.s.add(this.skel); } }
   wire(on) { this.showWire = !!on; this.model?.traverse((o) => { for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial) m.wireframe = !!on; }); }
   async clip(file, { cross = false, loop = true, rig = null, take = -1 } = {}) { // cross: clip cua rig nguoi chung, dat len nhan vat khac
-    const n = ++this.cseq || (this.cseq = 1); const ck = file + '#' + take; let e = clipCache.get(ck);
+    const n = ++this.cseq || (this.cseq = 1); const ck = (file.key || file) + '#' + take; let e = clipCache.get(ck);
     if (!e) { this.busy('Đang tải clip'); try { const g = await loadFbx(file); const takes = (g.animations || []).filter((x) => x.duration > 0), src = takes[take] || guess(g, takes) || [...takes].sort((x, y) => y.tracks.length - x.tracks.length || y.duration - x.duration)[0], a = src && trim(src); g.updateMatrixWorld(true); let hip = 0; const names = new Set(); g.traverse((o) => { if (o.isBone) { names.add(o.name); if (!hip && /hips|pelvis/i.test(o.name)) hip = Math.abs(o.position.length()); } }); g.traverse((o) => { o.geometry?.dispose(); }); e = { a, hip, names, g, sk: pose(g), takes: takes.map((x) => [x.name.replace(/^.*\|/, ''), x.duration]), ti: takes.indexOf(src) }; if (a) e.st = still(a, e.sk); clipCache.set(ck, e); if (clipCache.size > 60) clipCache.delete(clipCache.keys().next().value); } catch (x) { console.error(x); this.busy(null); return { error: 'Không tải được clip, kiểm tra mạng rồi thử lại' }; } }
     const R = cross && rig ? await loadRig(rig) : null;
     if (n !== this.cseq || this.dead) return { stale: true }; this.busy(null); if (!e.a) return { error: 'File này không có chuyển động' }; if (!this.model) return { error: 'Chưa có model' };
@@ -77,6 +80,7 @@ export class Viewer {
     this.stop(); for (const [o, [p, q, s]] of this.rest) if (o !== this.model) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); }
     const c = new THREE.AnimationClip(e.a.name, -1, tr); this.mix = new THREE.AnimationMixer(this.model); this.action = this.mix.clipAction(c); this.loop = loop; this.action.setLoop(THREE.LoopRepeat); this.action.play(); this.dur = c.duration; this.playing = true; this.mix.update(0); this.keys = keyMap(c); this.onclip?.(); return { dur: c.duration, takes: e.takes, ti: e.ti };
   }
+  bind() { this.cseq = (this.cseq || 0) + 1; this.stop(); if (this.model) for (const [o, [p, q, s]] of this.rest) if (o !== this.model) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } this.keys = []; this.onclip?.(); } // ve dang goc
   seek(t) { if (!this.action) return; this.action.time = Math.max(0, Math.min(this.dur - 1e-4, t)); this.mix.update(0); }
   toggle() { if (!this.action) return; if (!this.playing && !this.loop && this.action.time >= this.dur - 2e-3) this.action.time = 0; this.playing = !this.playing; this.onstate?.(); }
   dispose() { this.dead = true; this.seq++; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.clear(); this.c.dispose(); this.s.environment?.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.el.remove(); }

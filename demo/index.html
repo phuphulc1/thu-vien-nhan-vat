@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Thư viện nhân vật</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b131b">
+<meta name="description" content="Xem nhân vật 2D, 3D, tải avatar, FBX và copy ảnh PNG.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230f1923' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23ff4655' d='M4 6h7l9 20h-7zM21 6h7l-4 9h-7z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../anims/fonts.css"><link rel="stylesheet" href="../anims/app.css"><link rel="stylesheet" href="chars.css">
+<script type="importmap">{"imports":{"three":"../anims/vendor/three.module.js","three/addons/":"../anims/vendor/jsm/","gsap":"../anims/vendor/gsap/index.js"}}</script>
+</head><body class="chars">
+<div id="tone"></div><canvas id="amb"></canvas>
+<header class="top"><b class="brand">Phu Ngo Studio</b><nav id="nav"><a class="on" href="./" aria-current="page">Nhân vật</a><a href="../anims/">Anims</a></nav><div class="top-r"><a class="lk" href="https://drive.google.com/drive/folders/1kw9xfFvqVrWWlSNHWSeh_63RFiwlWIvo" target="_blank" rel="noopener">Drive model</a><a class="lk" href="https://drive.google.com/drive/folders/1PuJpmHeI0PSeEorL7NTOEjphOyDWcIvw" target="_blank" rel="noopener">Drive avatar</a><button class="lk" data-help>Cách dùng</button></div></header>
+<main class="anim">
+<aside class="r-l">
+ <h1>Nhân vật</h1>
+ <div class="srch"><i class="ic" style="--i:url(../anims/ic/search.svg)"></i><input class="inp" id="q" type="search" placeholder="Tìm tên hoặc số" aria-label="Tìm tên hoặc số"></div>
+ <div class="chips" id="cols"></div>
+ <div class="bar"><select class="inp" id="sort" aria-label="Sắp xếp"><option value="no-d">Mới nhất</option><option value="no-a">Cũ nhất</option><option value="nm-a">Tên A đến Z</option><option value="md-d">Vừa cập nhật</option><option value="sz-d">Nặng nhất</option></select><label class="sz"><i class="ic" style="--i:url(../anims/ic/image.svg)"></i><input type="range" id="sz" min="70" max="320" step="2" aria-label="Kích thước ảnh"></label><button class="tb" id="wide" aria-pressed="false" title="Mở rộng danh sách"><i class="ic" style="--i:url(../anims/ic/layout-grid.svg)"></i></button></div>
+ <div class="gh"><span class="dim" id="cnt">Đang tải</span><button class="lk" id="selAll">Chọn hết</button></div>
+ <div class="grid" id="grid"></div>
+ <div class="dock" hidden></div>
+</aside>
+<div class="mid" id="mid"></div>
+<aside class="r-r"></aside>
+</main>
+<div id="mq"></div><div id="mn" role="menu" hidden></div><div id="cq" hidden></div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<noscript>Trang này cần bật JavaScript.</noscript>
+<script type="module" src="chars.js"></script></body></html>
