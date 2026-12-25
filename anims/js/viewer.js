@@ -6,7 +6,7 @@ import { gsap, el, $ } from './ui.js';
 import { key, trim, pose, fits, sameRest, sameRoot, unit, still, retarget } from './retarget.js';
 
 const clipCache = new Map(), rigCache = new Map();
-const fileUrl = (f) => f.split('/').map(encodeURIComponent).join('/');
+const fileUrl = (f) => /^https?:/.test(f) ? encodeURI(f).replace(/#/g, '%23') : f.split('/').map(encodeURIComponent).join('/');
 
 const PX = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 // file: duong dan, hoac { key, get(): ArrayBuffer, tex(ten anh): url, fb: url du phong }
@@ -45,7 +45,7 @@ export class Viewer {
     if (n !== this.seq || this.dead) return false; this.clear(); this.file = file.key || file;
     const conv = new Map(); let fb;
     const std = (m) => { if (conv.has(m)) return conv.get(m); const has = m.map?.image, cut = has && (m.transparent || m.alphaMap || m.opacity < 1); const q = new THREE.MeshStandardMaterial({ name: m.name, color: has ? 0xffffff : m.color, map: has ? m.map : null, roughness: .82, metalness: 0, side: THREE.DoubleSide, alphaTest: cut ? .4 : 0, vertexColors: !has && m.vertexColors }); if (q.map) { q.map.colorSpace = THREE.SRGBColorSpace; q.map.anisotropy = 4; } else (fb ??= []).push(q); conv.set(m, q); return q; };
-    g.traverse((o) => { if (o.isLight || o.isCamera) o.visible = false; if (!o.isMesh) return; if (/HumanoidRootPart|(Outer|Inner)Cage/i.test(o.name)) o.visible = false; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.material = Array.isArray(o.material) ? o.material.map(std) : std(o.material); });
+    g.traverse((o) => { if (o.isLight || o.isCamera || o.isLine) o.visible = false; if (!o.isMesh) return; if (/HumanoidRootPart|(Outer|Inner)Cage/i.test(o.name)) o.visible = false; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.material = Array.isArray(o.material) ? o.material.map(std) : std(o.material); });
     if (fb) { const all = fb.length === conv.size, got = new Map(), one = (u) => { if (!got.has(u)) got.set(u, new THREE.TextureLoader().loadAsync(u).then((t) => { t.colorSpace = THREE.SRGBColorSpace; return t; }).catch(() => null)); return got.get(u); }; // vat lieu khong co anh trong file: file.mat chon anh theo ten vat lieu, khong co thi giu mau tron. Lop vien (outline) an di; da khong co mau trong FBX thi dung mau da sang
       for (const m of fb) { if (file.mat && /outline/i.test(m.name)) { m.visible = false; continue; } if (file.mat && !all && /^skin/i.test(m.name)) { m.color.set(0xf3d3c0); m.vertexColors = false; m.needsUpdate = true; continue; } const u = file.mat ? file.mat(m.name) || (all ? file.fb : null) : tex, t = u && await one(u); if (!t) continue; m.map = t; m.color.set(0xffffff); m.vertexColors = false; m.needsUpdate = true; } }
     if (n !== this.seq || this.dead) return false;
