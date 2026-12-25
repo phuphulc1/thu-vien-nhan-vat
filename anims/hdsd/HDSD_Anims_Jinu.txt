@@ -1,0 +1,43 @@
+﻿JINU - HƯỚNG DẪN DÙNG ANIM
+================================
+
+1. BẮT BUỘC: DÙNG AVATAR JINU
+--------------------------------
+ Tất cả file anim trong folder này PHẢI dùng avatar của Jinu.
+ Model: Model\Jinu.fbx (texture Jinu_tex_new.jpg)
+
+ Unity:
+   - Jinu.fbx: Rig > Animation Type = Humanoid, Avatar Definition = Create From This Model.
+   - Từng file anim: Rig > Animation Type = Humanoid,
+     Avatar Definition = Copy From Other Avatar > chọn JinuAvatar > Apply.
+   - Không dùng avatar riêng của file anim, nếu không chân sẽ lún hoặc lệch tay.
+
+
+2. DANH SÁCH CLIP
+--------------------------------
+ Yêu cầu      File                        Kiểu      Khi nào dùng
+ Idle         @Loop Idle New              Loop      Đứng yên
+ Run          @Loop Run Roblox            Loop      Chạy
+ Run to stop  @Once Run_Stop              1 lần     Đang chạy rồi dừng, kiểu 1
+              @Once_Run Stop 2            1 lần     Đang chạy rồi dừng, kiểu 2
+ Jump         @Loop Jump new              Loop      Đang ở trên không
+              @Once Landing New           1 lần     Chạm đất sau khi nhảy
+ Ladder       @Loop Climb New             Loop      Leo thang
+ Jetpack      @Loop_Jetpack_Fly           Loop      Đeo tên lửa sau lưng bay
+ Carpet       @Loop Sit New               Loop      Ngồi trên thảm bay
+              @Loop_Carpet_Stand          Loop      Đứng trên thảm bay (dáng lướt ván)
+ Die          @Once Death New             1 lần     Chết kiểu 1
+              @Once Death2 New            1 lần     Chết kiểu 2 (chọn ngẫu nhiên 1 trong 2)
+
+ Fade giữa các clip: 0.15 - 0.2 s.
+
+
+3. LƯU Ý
+--------------------------------
+ - File @Loop bật Loop Time, file @Once tắt. 30 fps.
+ - Anim tại chỗ, code tự di chuyển nhân vật.
+ - Jetpack: anim tự nhấc người khỏi đất một chút. Gắn tên lửa vào lưng
+   (xương Bind_Spine2 hoặc Point_Spine_Back). Tên lửa không có trong anim.
+ - Carpet_Stand: bàn chân đứng ở mặt đất của nhân vật, đặt mặt thảm
+   ngang gốc nhân vật. Thảm do code gắn và di chuyển.
+ - Roblox: anim vẫn chạy bình thường.

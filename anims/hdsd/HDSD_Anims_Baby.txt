@@ -1,0 +1,41 @@
+BABY - HƯỚNG DẪN DÙNG ANIM
+================================
+
+1. BẮT BUỘC: DÙNG AVATAR BABY
+--------------------------------
+ Tất cả file anim trong folder này PHẢI dùng avatar của model Baby.
+ KHÔNG dùng avatar Jinu / Player (tỉ lệ Baby khác hẳn: đầu to, tay chân ngắn).
+
+ Unity:
+   - Model Baby: Rig > Animation Type = Humanoid, Avatar Definition = Create From This Model.
+   - Từng file anim: Rig > Animation Type = Humanoid,
+     Avatar Definition = Copy From Other Avatar > chọn avatar của Baby > Apply.
+   - Không dùng avatar riêng của file anim, nếu không chân sẽ lún hoặc lệch tay.
+
+
+2. DANH SÁCH CLIP
+--------------------------------
+ Yêu cầu      File                          Kiểu      Khi nào dùng
+ Idle         @Loop_Baby_Idle               Loop      Đứng yên (Idle2, Idle3 = biến thể)
+ Run          @Loop_Baby_Run                Loop      Chạy (Run2 dang tay ôm, Run3 dang tay máy bay)
+              @Once_Baby_RunToStop          1 lần     Đang chạy dừng lại -> Idle
+ Jump         @Once_Baby_Jump               1 lần     Bật nhảy (Jump2 lộn, Jump3 xoay vòng)
+              @Loop_Baby_Fall               Loop      Đang ở trên không
+              @Once_Baby_Landing            1 lần     Chạm đất
+ Ladder       @Loop_Baby_Climb              Loop      Leo thang
+ Jetpack      @Loop_Baby_Jetpack_Fly        Loop      Đeo tên lửa sau lưng bay
+ Carpet       @Loop_Baby_Carpet_Sit         Loop      Ngồi trên thảm bay
+              @Loop_Baby_Carpet_Stand       Loop      Đứng trên thảm bay (dáng lướt ván)
+ Die          @Once_Baby_Death              1 lần     Chết
+
+ Fade giữa các clip: 0.15 - 0.2 s.
+
+
+3. LƯU Ý
+--------------------------------
+ - File @Loop bật Loop Time, file @Once tắt. 30 fps.
+ - Anim tại chỗ, code tự di chuyển nhân vật.
+ - Jetpack: anim tự nhấc người khỏi đất ~4cm. Gắn tên lửa vào lưng
+   (xương Bind_Spine2). Tên lửa không có trong anim.
+ - Carpet_Sit / Carpet_Stand: mông / bàn chân ở mặt đất của nhân vật,
+   đặt mặt thảm ngang gốc nhân vật. Thảm do code gắn và di chuyển.
