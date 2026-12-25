@@ -279,7 +279,7 @@ header p{animation:fadeUp .6s .15s backwards}
   <div><b>Chọn 1 con:</b> click vào thẻ</div>
   <div><b>Chọn nhiều:</b> <kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click, hoặc giữ chuột trái kéo ở bất kỳ đâu để quét (kể cả trên ảnh)</div>
   <div><b>Copy ảnh:</b> chuột phải vào ảnh → Copy, hoặc chọn nhiều rồi bấm <b>Copy ảnh</b> (<b>tất cả 1 lần</b> / từng ảnh riêng / ghép 1 tấm) / <kbd>Ctrl</kbd>+<kbd>C</kbd></div>
-  <div><b>Tải:</b> chọn <b>Tải Avatar</b> (2D) hoặc <b>Tải FBX</b> (DEV/3D) ở thanh dưới rồi bấm <b>Tải</b> → về 1 file ZIP, giải nén ra 1 folder chứa tất cả con đã chọn</div>
+  <div><b>Tải:</b> chọn <b>Tải Avatar</b> (2D) hoặc <b>Tải FBX/Avatar</b> (FBX + texture + avatar) ở thanh dưới rồi bấm <b>Tải</b> → về 1 file ZIP, giải nén ra 1 folder chứa tất cả con đã chọn</div>
   <div><b>Xem 3D:</b> bấm nút <b>3D</b> trên ảnh, kéo chuột để xoay, lăn để phóng to</div>
   <div><b>1 con:</b> nút Avatar / FBX ngay trên thẻ</div>
 </div></div>
@@ -310,7 +310,7 @@ header p{animation:fadeUp .6s .15s backwards}
   <div class="cnt" id="dcnt">Đã chọn 0 con</div>
   <div class="seg" role="group" aria-label="Loại tải">
     <button type="button" id="mA" aria-pressed="true">Tải Avatar<span class="tg">2D</span></button>
-    <button type="button" id="mF" aria-pressed="false">Tải FBX<span class="tg">DEV/3D</span></button>
+    <button type="button" id="mF" aria-pressed="false">Tải FBX/Avatar</button>
   </div>
   <button class="btn a" id="go" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Tải</button>
   <button class="btn" id="cpy" type="button" title="Copy ảnh avatar (Ctrl+C)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Copy ảnh</button>
@@ -445,7 +445,7 @@ function openDl(nos,m){
   });
   if(miss.length)h+=`<p style="color:var(--mute);font-size:14px">Chưa có avatar: ${esc(miss.join(', '))}</p>`;
   $('dl').innerHTML=h;qi=0;
-  $('dt').textContent=m==='avt'?'Tải Avatar · 2D':'Tải FBX · DEV/3D';
+  $('dt').textContent=m==='avt'?'Tải Avatar · 2D':'Tải FBX/Avatar';
   const tot=queue.reduce((s,f)=>s+(f.sz||0),0);
   $('ds').textContent=`${cs.length} nhân vật · ${queue.length} file${tot?' · '+mb(tot):''} · mỗi file tải riêng, không nén`;
   nxt();$('ov').classList.add('show');$('next').focus();
