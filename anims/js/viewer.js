@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { gsap, el, $ } from './ui.js';
 import { key, trim, pose, fits, sameRest, sameRoot, unit, still, retarget } from './retarget.js';
 
-const clipCache = new Map(), rigCache = new Map();
+const clipCache = new Map(), clipWait = new Map(), rigCache = new Map();
 const fileUrl = (f) => /^https?:/.test(f) ? encodeURI(f).replace(/#/g, '%23') : f.split('/').map(encodeURIComponent).join('/');
 
 const PX = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -17,26 +17,15 @@ function loadFbx(file, tex) { // tex: anh mau cua nhan vat; khong co thi chi lay
   return new Promise((ok, no) => { let g; const done = () => g && ok(g); man.onLoad = done; const L = new FBXLoader(man); L.load(own, (r) => { g = r; }, undefined, no); });
 }
 
-export class Viewer {
-  constructor(host) {
-    this.host = host; this.el = el('<div class="gl"></div>'); host.append(this.el);
-    const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; this.el.append(r.domElement);
-    const s = this.s = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .5; pm.dispose();
-    this.cam = new THREE.PerspectiveCamera(30, 1, .05, 80); this.cam.position.set(1.5, 1.7, 6.2);
-    const k = new THREE.DirectionalLight(0xffffff, 1.55); k.position.set(2.6, 5, 4); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: .5, far: 14 }); k.shadow.normalBias = .03; k.shadow.radius = 4; s.add(k);
-    const rim = new THREE.DirectionalLight(0xff6672, 1.5); rim.position.set(-4, 3, -4); s.add(rim);
-    const f = this.floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.ShadowMaterial({ opacity: .42 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
-    this.rings = new THREE.Group(); s.add(this.rings);
-    const ring = (R, c, o, seg = 128, dash = 0) => { const p = []; for (let i = 0; i < seg; i++) { if (dash && i % dash >= dash - 1) continue; for (const j of [i, i + 1]) { const a = j / seg * Math.PI * 2; p.push(Math.cos(a) * R, .002, Math.sin(a) * R); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o })); this.rings.add(l); return l; };
-    this.r1 = ring(1.25, 0xff4655, .95, 120, 5); ring(1.32, 0xece8e1, .25); this.r2 = ring(1.6, 0xece8e1, .4, 72, 2); ring(2.3, 0xece8e1, .12);
-    const c = this.c = new OrbitControls(this.cam, r.domElement); c.enableDamping = true; c.target.set(0, 1, 0); c.minDistance = 1.2; c.maxDistance = 14; c.maxPolarAngle = Math.PI * .54; c.autoRotateSpeed = 1.6;
-    this.t = new THREE.Timer(); this.speed = 1; this.playing = true; this.loop = true; this.seq = 0;
-    this.ro = new ResizeObserver(() => this.size()); this.ro.observe(this.el); this.size();
-    this.tick = () => { this.raf = requestAnimationFrame(this.tick); if (document.hidden) return; this.t.update(); const dt = Math.min(.05, this.t.getDelta()); if (this.mix && this.playing) { const d = dt * this.speed; if (!this.loop && this.action.time + d >= this.dur - 1e-3) { this.seek(this.dur); this.playing = false; this.onstate?.(); } else this.mix.update(d); } this.r1.rotation.y += dt * .25; this.r2.rotation.y -= dt * .12; this.c.update(); r.render(s, this.cam); this.onframe?.(this.action ? this.action.time : 0, this.dur || 0); }; this.tick();
-  }
-  size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.setViewOffset(w, h, 0, Math.round(h * .045), w, h); }
-  busy(t) { $('.ld', this.el)?.remove(); if (t) this.el.append(el(`<div class="ld">${t}${/^Đang/.test(t) ? '<i></i>' : ''}</div>`)); }
+// nhieu nhan vat cung can 1 clip: dung chung 1 lan tai (FileLoader gop yeu cau trung url nen tai song song se treo)
+function loadClip(file, ck, take) {
+  if (!clipWait.has(ck)) clipWait.set(ck, (async () => { const g = await loadFbx(file); const takes = (g.animations || []).filter((x) => x.duration > 0), src = takes[take] || guess(g, takes) || [...takes].sort((x, y) => y.tracks.length - x.tracks.length || y.duration - x.duration)[0], a = src && trim(src); g.updateMatrixWorld(true); let hip = 0; const names = new Set(); g.traverse((o) => { if (o.isBone) { names.add(o.name); if (!hip && /hips|pelvis/i.test(o.name)) hip = Math.abs(o.position.length()); } }); g.traverse((o) => { o.geometry?.dispose(); }); const e = { a, hip, names, g, sk: pose(g), takes: takes.map((x) => [x.name.replace(/^.*\|/, ''), x.duration]), ti: takes.indexOf(src) }; if (a) e.st = still(a, e.sk); clipCache.set(ck, e); if (clipCache.size > 60) clipCache.delete(clipCache.keys().next().value); return e; })().finally(() => clipWait.delete(ck))); return clipWait.get(ck);
+}
+// Mot nhan vat trong canh s: nap model, dat vua khung, chay clip. Khong co khung nhin (trang chinh ve nhieu con tren 1 WebGL)
+export class Actor {
+  constructor(s) { this.s = s; this.speed = 1; this.playing = true; this.loop = true; this.seq = 0; }
+  busy() {}
+  shown() {}
   clear() { this.stop(); if (this.skel) { this.s.remove(this.skel); this.skel.dispose(); this.skel = null; } if (this.pivot) { this.s.remove(this.pivot); this.pivot.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } }); } this.pivot = this.model = null; }
   stop() { this.mix?.stopAllAction(); if (this.mix && this.model) this.mix.uncacheRoot(this.model); this.mix = this.action = null; this.dur = 0; }
   async load(file, { keepCam = false, tex } = {}) {
@@ -50,23 +39,22 @@ export class Viewer {
       for (const m of fb) { if (file.mat && /outline/i.test(m.name)) { m.visible = false; continue; } if (file.mat && !all && /^skin/i.test(m.name)) { m.color.set(0xf3d3c0); m.vertexColors = false; m.needsUpdate = true; continue; } const u = file.mat ? file.mat(m.name) || (all ? file.fb : null) : tex, t = u && await one(u); if (!t) continue; m.map = t; m.color.set(0xffffff); m.vertexColors = false; m.needsUpdate = true; } }
     if (n !== this.seq || this.dead) return false;
     this.hasMesh = false; g.traverse((o) => { if (o.isMesh) this.hasMesh = true; }); this.model = g; this.place(); this.busy(null);
-    if (!keepCam) { this.view(true); } gsap.fromTo(this.pivot.rotation, { y: -1.1 }, { y: 0, duration: .9, ease: 'power3.out' }); gsap.fromTo(this.rings.scale, { x: .5, z: .5 }, { x: 1, z: 1, duration: .8, ease: 'expo.out' }); return true;
+    this.shown(keepCam); return true;
   }
   place() {
     const g = this.model, p = this.pivot = new THREE.Group(); p.add(g); g.updateMatrixWorld(true); const b = new THREE.Box3();
     g.traverse((o) => { if (o.isMesh && o.visible) { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingBox(); b.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); } else b.expandByObject(o); } }); if (b.isEmpty()) b.setFromObject(g);
     if (b.isEmpty()) b.set(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 2, 1));
-    const z = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = 2 / Math.max(z.y, z.x * .72, z.z * .6, 1e-6); g.position.sub(new THREE.Vector3(c.x, b.min.y, c.z)); p.scale.setScalar(k); this.h = z.y * k; this.k = k; this.s.add(p);
+    const z = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = 2 / Math.max(z.y, z.x * .72, z.z * .6, 1e-6); g.position.sub(new THREE.Vector3(c.x, b.min.y, c.z)); p.scale.setScalar(k); this.h = z.y * k; this.w = Math.max(z.x, z.z * .8) * k; this.k = k; this.s.add(p);
     this.bones = new Map(); g.traverse((o) => { if (o.isBone && !this.bones.has(key(o.name))) this.bones.set(key(o.name), o); }); // FBXLoader long xuong trung ten: phai lay cai ngoai cung
     this.skeleton(this.showSkel); this.wire(this.showWire);
     this.rest = new Map(); g.traverse((o) => this.rest.set(o, [o.position.clone(), o.quaternion.clone(), o.scale.clone()]));
   }
-  view(inst) { const y = Math.max(.45, this.h / 2), d = inst ? 1.1 : .6; gsap.to(this.c.target, { x: 0, y, z: 0, duration: d, ease: 'power3.out' }); gsap.to(this.cam.position, { x: 1.7, y: y + .75, z: 5.6, duration: d, ease: 'power3.out' }); }
   skeleton(on) { this.showSkel = !!on; if (this.skel) { this.s.remove(this.skel); this.skel.dispose(); this.skel = null; } if (on && this.model) { this.skel = new THREE.SkeletonHelper(this.model); this.skel.material.depthTest = false; this.s.add(this.skel); } }
   wire(on) { this.showWire = !!on; this.model?.traverse((o) => { for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial) m.wireframe = !!on; }); }
   async clip(file, { cross = false, loop = true, rig = null, take = -1 } = {}) { // cross: clip cua rig nguoi chung, dat len nhan vat khac
     const n = ++this.cseq || (this.cseq = 1); const ck = (file.key || file) + '#' + take; let e = clipCache.get(ck);
-    if (!e) { this.busy('Đang tải clip'); try { const g = await loadFbx(file); const takes = (g.animations || []).filter((x) => x.duration > 0), src = takes[take] || guess(g, takes) || [...takes].sort((x, y) => y.tracks.length - x.tracks.length || y.duration - x.duration)[0], a = src && trim(src); g.updateMatrixWorld(true); let hip = 0; const names = new Set(); g.traverse((o) => { if (o.isBone) { names.add(o.name); if (!hip && /hips|pelvis/i.test(o.name)) hip = Math.abs(o.position.length()); } }); g.traverse((o) => { o.geometry?.dispose(); }); e = { a, hip, names, g, sk: pose(g), takes: takes.map((x) => [x.name.replace(/^.*\|/, ''), x.duration]), ti: takes.indexOf(src) }; if (a) e.st = still(a, e.sk); clipCache.set(ck, e); if (clipCache.size > 60) clipCache.delete(clipCache.keys().next().value); } catch (x) { console.error(x); this.busy(null); return { error: 'Không tải được clip, kiểm tra mạng rồi thử lại' }; } }
+    if (!e) { this.busy('Đang tải clip'); try { e = await loadClip(file, ck, take); } catch (x) { console.error(x); this.busy(null); return { error: 'Không tải được clip, kiểm tra mạng rồi thử lại' }; } }
     const R = cross && rig ? await loadRig(rig) : null;
     if (n !== this.cseq || this.dead) return { stale: true }; this.busy(null); if (!e.a) return { error: 'File này không có chuyển động' }; if (!this.model) return { error: 'Chưa có model' };
     let tr = [], miss = 0; const hit = new Set();
@@ -83,6 +71,29 @@ export class Viewer {
   bind() { this.cseq = (this.cseq || 0) + 1; this.stop(); if (this.model) for (const [o, [p, q, s]] of this.rest) if (o !== this.model) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); } this.keys = []; this.onclip?.(); } // ve dang goc
   seek(t) { if (!this.action) return; this.action.time = Math.max(0, Math.min(this.dur - 1e-4, t)); this.mix.update(0); }
   toggle() { if (!this.action) return; if (!this.playing && !this.loop && this.action.time >= this.dur - 2e-3) this.action.time = 0; this.playing = !this.playing; this.onstate?.(); }
+}
+export class Viewer extends Actor {
+  constructor(host) {
+    super(new THREE.Scene()); this.host = host; this.el = el('<div class="gl"></div>'); host.append(this.el);
+    const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; this.el.append(r.domElement);
+    const s = this.s, pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .5; pm.dispose();
+    this.cam = new THREE.PerspectiveCamera(30, 1, .05, 80); this.cam.position.set(1.5, 1.7, 6.2);
+    const k = new THREE.DirectionalLight(0xffffff, 1.55); k.position.set(2.6, 5, 4); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: .5, far: 14 }); k.shadow.normalBias = .03; k.shadow.radius = 4; s.add(k);
+    const rim = new THREE.DirectionalLight(0xff6672, 1.5); rim.position.set(-4, 3, -4); s.add(rim);
+    const f = this.floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.ShadowMaterial({ opacity: .42 })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
+    this.rings = new THREE.Group(); s.add(this.rings);
+    const ring = (R, c, o, seg = 128, dash = 0) => { const p = []; for (let i = 0; i < seg; i++) { if (dash && i % dash >= dash - 1) continue; for (const j of [i, i + 1]) { const a = j / seg * Math.PI * 2; p.push(Math.cos(a) * R, .002, Math.sin(a) * R); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o })); this.rings.add(l); return l; };
+    this.r1 = ring(1.25, 0xff4655, .95, 120, 5); ring(1.32, 0xece8e1, .25); this.r2 = ring(1.6, 0xece8e1, .4, 72, 2); ring(2.3, 0xece8e1, .12);
+    const c = this.c = new OrbitControls(this.cam, r.domElement); c.enableDamping = true; c.target.set(0, 1, 0); c.minDistance = 1.2; c.maxDistance = 14; c.maxPolarAngle = Math.PI * .54; c.autoRotateSpeed = 1.6;
+    this.t = new THREE.Timer();
+    this.ro = new ResizeObserver(() => this.size()); this.ro.observe(this.el); this.size();
+    this.tick = () => { this.raf = requestAnimationFrame(this.tick); if (document.hidden) return; this.t.update(); const dt = Math.min(.05, this.t.getDelta()); if (this.mix && this.playing) { const d = dt * this.speed; if (!this.loop && this.action.time + d >= this.dur - 1e-3) { this.seek(this.dur); this.playing = false; this.onstate?.(); } else this.mix.update(d); } this.r1.rotation.y += dt * .25; this.r2.rotation.y -= dt * .12; this.c.update(); r.render(s, this.cam); this.onframe?.(this.action ? this.action.time : 0, this.dur || 0); }; this.tick();
+  }
+  size() { const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.setViewOffset(w, h, 0, Math.round(h * .045), w, h); }
+  busy(t) { $('.ld', this.el)?.remove(); if (t) this.el.append(el(`<div class="ld">${t}${/^Đang/.test(t) ? '<i></i>' : ''}</div>`)); }
+  view(inst) { const y = Math.max(.45, this.h / 2), d = inst ? 1.1 : .6; gsap.to(this.c.target, { x: 0, y, z: 0, duration: d, ease: 'power3.out' }); gsap.to(this.cam.position, { x: 1.7, y: y + .75, z: 5.6, duration: d, ease: 'power3.out' }); }
+  shown(keepCam) { if (!keepCam) this.view(true); gsap.fromTo(this.pivot.rotation, { y: -1.1 }, { y: 0, duration: .9, ease: 'power3.out' }); gsap.fromTo(this.rings.scale, { x: .5, z: .5 }, { x: 1, z: 1, duration: .8, ease: 'expo.out' }); }
   dispose() { this.dead = true; this.seq++; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.clear(); this.c.dispose(); this.s.environment?.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.el.remove(); }
 }
 // file nhieu doan: tu the xuong luu trong file la cua doan dang mo luc xuat, tim doan nao co khung hinh trung tu the do

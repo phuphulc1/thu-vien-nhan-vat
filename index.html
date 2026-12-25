@@ -238,6 +238,9 @@ header p{animation:fadeUp .6s .15s backwards}
 #cmenu button:hover{background:var(--soft);color:var(--c3)}#cmenu kbd{margin-left:auto}
 #cmenu svg{width:17px;height:17px}
 /* ===== xem 3D ===== */
+#all3{min-height:44px;background:var(--ink);color:var(--bg)}#all3:hover,#all3[aria-pressed=true]{background:var(--c1);color:#fff}
+.card .ph canvas{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}.card .ph.has3 img{opacity:0}
+.card .ph.wait img{animation:wait 1s ease-in-out infinite alternate}@keyframes wait{from{opacity:.75}to{opacity:.3}}
 .b3{position:absolute;z-index:2;right:10px;bottom:6px;min-width:44px;min-height:32px;padding:0 11px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:600 14px Fredoka,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
 .b3:hover{background:var(--c1);color:#fff;transform:scale(1.08)}.b3:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
 .b3::before{content:"";position:absolute;inset:-6px}
@@ -280,7 +283,7 @@ header p{animation:fadeUp .6s .15s backwards}
   <div><b>Chọn nhiều:</b> <kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click, hoặc giữ chuột trái kéo ở bất kỳ đâu để quét (kể cả trên ảnh)</div>
   <div><b>Copy ảnh:</b> chuột phải vào ảnh → Copy, hoặc chọn nhiều rồi bấm <b>Copy ảnh</b> (<b>tất cả 1 lần</b> / từng ảnh riêng / ghép 1 tấm) / <kbd>Ctrl</kbd>+<kbd>C</kbd></div>
   <div><b>Tải:</b> chọn <b>Tải Avatar</b> (2D) hoặc <b>Tải FBX/Avatar</b> (FBX + texture + avatar) ở thanh dưới rồi bấm <b>Tải</b> → về 1 file ZIP, giải nén ra 1 folder chứa tất cả con đã chọn</div>
-  <div><b>Xem 3D:</b> bấm nút <b>3D</b> trên ảnh, kéo chuột để xoay, lăn để phóng to</div>
+  <div><b>Xem 3D:</b> bấm nút <b>3D</b> trên ảnh, hoặc <b>Xem tất cả 3D</b> rồi rê chuột trên từng con để xoay</div>
   <div><b>1 con:</b> nút Avatar / FBX ngay trên thẻ</div>
 </div></div>
 
@@ -294,6 +297,7 @@ header p{animation:fadeUp .6s .15s backwards}
     <option value="md-d">Cập nhật gần đây</option>
     <option value="sz-d">Dung lượng lớn nhất</option>
   </select>
+  <button class="btn" id="all3" type="button" aria-pressed="false">Xem tất cả 3D</button>
   <label class="tg"><input id="onlyAvt" type="checkbox">Chỉ con có avatar</label>
   <div class="size"><span>Ảnh</span><input id="sz" type="range" min="110" max="340" step="10" value="180" aria-label="Kích thước ảnh"></div>
 </div></div>
@@ -401,7 +405,7 @@ function confetti(){if(RM)return;const cols=['#ff5a3c','#ff7a45','#ffb199','#e84
     p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*720-360}deg)`,opacity:0}],{duration:1100+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).finished.then(()=>p.remove())}}
 document.addEventListener('animationend',e=>{const c=e.target;if(c.classList&&c.classList.contains('card'))c.classList.remove('enter','wv','tap')});
 (()=>{const k='charlib_bg',set=b=>{b?document.documentElement.dataset.bg=b:delete document.documentElement.dataset.bg;document.querySelectorAll('#bgpick button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));try{localStorage.setItem(k,b)}catch(e){}};let b='';try{b=localStorage.getItem(k)||''}catch(e){}set(b);$('bgpick').addEventListener('click',e=>{const x=e.target.closest('[data-b]');if(x)set(x.dataset.b)})})();
-let shown=[];
+let shown=[],G3=null,g3on=false;
 function draw(){
   shown=list();
   $('count').textContent=`Hiện ${shown.length} / ${D.length} nhân vật`;
@@ -414,6 +418,7 @@ function draw(){
       <div class="sub"><span>${esc(c.col)}</span><span>${fbx} FBX · ${mb(c.tot)}</span></div>
       <div class="qa">${c.avt?`<a href="${dl(c.avt.id)}" data-av="${c.no}" target="_blank" rel="noopener" title="Tải avatar">${icoD}Avatar</a>`:''}<a href="#" data-one="${c.no}" title="Tải FBX + texture + avatar">${icoD}FBX</a><a href="${fold(c.folder)}" target="_blank" rel="noopener" title="Mở thư mục trên Drive">Drive</a></div>
     </div>`}).join(''):'<div class="empty">Không có nhân vật nào khớp bộ lọc.</div>';
+  G3&&G3.sync();
   dock();
 }
 function dock(){
@@ -573,6 +578,9 @@ $('mA').addEventListener('click',()=>{mode='avt';dock();save()});
 $('mF').addEventListener('click',()=>{mode='fbx';dock();save()});
 $('go').addEventListener('click',()=>get([...sel],mode));
 let V3=null;
+$('all3').addEventListener('click',async()=>{g3on=!g3on;const b=$('all3'),set=()=>{b.setAttribute('aria-pressed',g3on);b.textContent=g3on?'Về ảnh 2D':'Xem tất cả 3D'};set();
+  if(!g3on){G3&&G3.stop();G3=null;return}
+  try{const m=await import('./v3g.js');if(g3on&&!G3)G3=window.__g3=m.create({grid:$('grid'),paused:()=>$('v3').classList.contains('show'),calm:RM})}catch(e){console.error(e);g3on=false;set();toast('Máy này không mở được 3D')}});
 async function open3d(no){try{V3??=import('./v3d.js').then(m=>window.__v3=m.create({box:$('v3'),list:()=>shown,find:n=>D.find(c=>c.no===n),esc,get,copy:copyImgs,toast}));(await V3).open(no)}catch(e){console.error(e);V3=null;toast('Không mở được 3D, thử tải lại trang')}}
 $('grid').addEventListener('click',e=>{
   const d3=e.target.closest('[data-3d]');if(d3){open3d(+d3.getAttribute('data-3d'));return}
