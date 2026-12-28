@@ -1,0 +1,44 @@
+/* Dau trang + thanh cong cu dung chung cho trang Nhan vat va Du an. Nap sau css rieng cua tung trang */
+:root{--r:9px;--hair:light-dark(#e4e5e9,#2b2e38)}
+h1,h2,h3,.v3c h3,.card .ph .sg,.pdl,#get li::before{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+body>header{background:var(--bg);color:var(--ink);padding:0;animation:none;overflow:visible;border-bottom:1px solid var(--hair)}
+body>header::before,body>header::after{content:none}
+h1,.links .btn{animation:none}
+body>header .nav{flex-wrap:nowrap;align-items:stretch;gap:0 26px;min-height:58px}
+.nav nav{display:flex;gap:26px}.nav a,.nav button{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;white-space:nowrap;color:var(--mute);background:none;border:0;padding:0;cursor:pointer}
+.nav nav a{position:relative;font-size:17px;font-weight:800}.nav a:hover,.nav button:hover{color:var(--ink)}
+.nav nav a[aria-current]{color:var(--ink)}.nav nav a[aria-current]::after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--c1)}.nav nav a[aria-current] .i{color:var(--c1)}
+.nav .r{margin-left:auto;display:flex;gap:22px;font-size:15px}
+.nav :is(a,button):focus-visible,.back:focus-visible{outline:3px solid var(--c1);outline-offset:3px;border-radius:4px}
+/* ten du an */
+body>header .ttl{align-items:center;gap:8px 16px;padding-block:14px 16px;justify-content:flex-start;border-top:1px solid var(--hair)}
+.ttl .back{margin:0;width:40px;height:40px;justify-content:center;border-radius:var(--r);background:var(--card);opacity:1}.ttl .back:hover{background:var(--ink);color:var(--bg)}
+.ttl h1{font-size:28px;line-height:1.15;letter-spacing:-.01em}.ttl #lead{margin:3px 0 0;font-size:16px;font-weight:700;color:var(--mute);opacity:1;animation:none}.ttl #dl{margin-left:auto}
+.ttl.home h1,.ttl.home:has(#lead:empty){display:none}
+/* nut, o nhap */
+.btn,select,.search,.pick,.seg.p{border-radius:var(--r)}.btn{min-height:42px;padding:0 16px}.btn:hover,.btn:active,.chip:hover{transform:none}
+.btn.p{background:var(--c1);color:#fff}.btn.p:hover{background:var(--c3)}.btn.p small{margin-left:7px;font-size:13px;opacity:.85}
+.search,select,.pick{background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair);height:42px}.search:focus-within{box-shadow:inset 0 0 0 2px var(--c1)}.search input{height:42px}.pick select{box-shadow:none;height:40px}
+.bar{background:var(--bg);backdrop-filter:none;border-color:var(--hair)}.bar .wrap{gap:10px 12px;padding-block:10px}
+.seg.p{background:none;box-shadow:inset 0 0 0 1px var(--hair);padding:0;overflow:hidden}.seg.p button{min-height:42px;border-radius:0;padding:0 14px;opacity:1;color:var(--mute)}.seg.p button+button{border-left:1px solid var(--hair)}.seg.p button:hover{color:var(--ink)}
+.seg.p button[aria-pressed=true],#view button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.size .i{width:16px;height:16px}.size .i+input+.i{width:22px;height:22px}.size input{width:104px;accent-color:var(--ink)}label.tg input{accent-color:var(--c1)}
+/* bo loc: chu tran, chi muc dang chon moi co nen */
+.chip,.chips .chip{border-radius:7px;background:none;box-shadow:none;animation:none;padding:0 11px;min-height:34px;color:var(--mute);transition:background .15s,color .15s}
+.chip:hover,.v3r .chip:hover{background:var(--card);color:var(--ink);box-shadow:none}.chips .chip{align-items:baseline;line-height:34px}.chip .i{align-self:center}.chip span{font-size:13px;opacity:.75;color:inherit}
+.chip[aria-pressed=true],#zones .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.chips.run .chip[aria-pressed=true],.v3l .chip[aria-pressed=true]{background:var(--c1);color:#fff}
+.chips,.chips .cs{gap:2px}.chips{padding-top:12px}.chips:not(:has(.lb)){flex-wrap:wrap}.lb{width:104px;min-height:34px;font-size:15px}.lb .i{color:var(--mute)}
+.v3r .chip{box-shadow:inset 0 0 0 1px var(--hair)}.v3b .btn:first-child{background:var(--ink);color:var(--bg)}.v3b .btn:first-child:hover{background:var(--c1);color:#fff}
+/* hang dem + chon */
+.meta{padding-block:6px 2px}.meta .btn{border-radius:var(--r)}#selNone{display:none}#selAll,#selAll:hover{background:none;box-shadow:none;color:var(--ink);padding:0}#selAll:hover{color:var(--c1)}
+.bgpick{gap:5px}.bgpick button{width:22px;height:22px}
+.card:hover{transform:translateY(-3px)}.pj,.card{border-radius:14px}
+.card .qa{gap:5px;margin:9px 8px 0}.card .qa a{flex:1 1 auto;border-radius:7px;padding:0 3px;gap:3px;font-size:13px}.card .qa a svg{width:13px;height:13px;flex:none}.card .no,.card .b3,.pj .dt,.pdl,.card .ph .sg{border-radius:7px}
+/* bang cach dung, bang tai */
+.nav #hb b{font-weight:800}.nav #hb{color:var(--ink)}.nav #hb .i{color:var(--c1)}.nav #hb:hover{color:var(--c1)}
+#cpy{background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit}
+#hd{width:min(620px,calc(100% - 24px));border:0;border-radius:14px;padding:22px 26px 24px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}#hd::backdrop{background:rgba(10,12,16,.55)}
+#hd h2{margin:0 0 12px;font-size:23px}#hd dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:11px 20px}#hd dt{font-weight:800;display:flex;gap:9px;align-items:flex-start;white-space:nowrap}#hd dt .i{margin-top:3px;color:var(--c1)}#hd dd{margin:0;color:var(--mute)}
+#hd .v3x{display:grid;place-items:center;padding:0}#get{border-radius:14px}#get .v3x,#hd .v3x{border-radius:var(--r)}
+@media(max-width:760px){body>header .nav{overflow-x:auto;gap:0 20px;scrollbar-width:none}.nav nav{gap:20px}.nav nav a{font-size:16px}.nav .r{gap:16px}.nav .r span{display:none}.nav .r .i{width:21px;height:21px}.nav #hb .i,.nav nav .i{display:none}#hd dl{grid-template-columns:1fr;gap:2px}#hd dd{margin:0 0 10px 27px}#hd dt{white-space:normal}.ttl h1{font-size:23px}.ttl #dl{margin:0;width:100%;justify-content:center}.chips{margin-inline:-16px}.chips:not(:has(.lb)){margin-inline:-16px;flex-wrap:nowrap;overflow-x:auto;padding-inline:8px;scrollbar-width:none}.chips .chip{flex:none}.lb{width:auto;margin-right:6px}.search{flex-basis:100%}}

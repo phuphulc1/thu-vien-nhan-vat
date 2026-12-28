@@ -266,47 +266,40 @@ header p{animation:fadeUp .6s .15s backwards}
 @media(max-width:820px){#v3{padding:0}.v3d{grid-template-columns:minmax(0,1fr);grid-template-rows:52% minmax(0,1fr);height:100dvh;border-radius:0}.v3r{padding:12px 16px}.v3r h2{font-size:22px;padding:0}.v3i{margin:0;font-size:14px}.v3c{margin-block:8px}.v3k{padding-top:8px}.v3b{grid-template-columns:repeat(3,1fr);margin-top:8px}.v3b .btn:first-child{grid-column:auto}.v3b .btn{font-size:14px;padding:0 6px}.v3b svg{display:none}.v3l{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="top.css">
 <script type="importmap">{"imports":{"three":"./anims/vendor/three.module.js","three/addons/":"./anims/vendor/jsm/","gsap":"./anims/vendor/gsap/index.js"}}</script>
 </head>
 <body>
-<header><div class="wrap">
-  <div><h1>Thư viện nhân vật</h1><p id="lead">Kho model nhân vật trên Google Drive · Avatar, FBX và texture tải trực tiếp</p></div>
-  <div class="links">
-    <a class="btn w" id="lnModels" href="https://drive.google.com/drive/folders/1kw9xfFvqVrWWlSNHWSeh_63RFiwlWIvo" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Thư mục Drive gốc (.Models)</a>
-    <a class="btn o" href="anims/">Thư viện anim</a>
-    <a class="btn o" href="du-an/">Các dự án</a>
-    <a class="btn o" href="https://drive.google.com/drive/folders/1PuJpmHeI0PSeEorL7NTOEjphOyDWcIvw" target="_blank" rel="noopener">Thư mục Avatar Character</a>
-  </div>
-</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></symbol><symbol id="i-run" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4.500" r="2"/><path d="m7.500 10 4.500-2.500 3 3.500 4 1M12 7.500l-2 6 4 2.500-1 5M9.500 14 8 17.500H4"/></symbol><symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.500A1.500 1.500 0 0 1 5.500 6h4l2 2.500h7A1.500 1.500 0 0 1 20 10v7.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z"/></symbol><symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.500"/><path d="m4 17 5-4 3 2.500 3.500-4 5 5"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></symbol><symbol id="i-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol><symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 20h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></symbol></svg>
+<header><div class="wrap nav"><nav aria-label="Các trang"><a href="./" aria-current=page><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Nhân vật</a><a href="anims/"><svg class="i" aria-hidden="true"><use href="#i-run"/></svg>Anim</a><a href="du-an/"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg>Dự án</a></nav><div class="r"><a id="lnModels" href="https://drive.google.com/drive/folders/1kw9xfFvqVrWWlSNHWSeh_63RFiwlWIvo" target="_blank" rel="noopener" title="Thư mục Drive .Models"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg><span>Models</span></a><a href="https://drive.google.com/drive/folders/1PuJpmHeI0PSeEorL7NTOEjphOyDWcIvw" target="_blank" rel="noopener" title="Thư mục Drive Avatar Character"><svg class="i" aria-hidden="true"><use href="#i-img"/></svg><span>Avatar</span></a><button type="button" id="hb" title="Hướng dẫn sử dụng"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><b>HDSD</b></button></div></div></header>
 
-<div class="help"><div class="wrap">
-  <div><b>Chọn 1 con:</b> click vào thẻ</div>
-  <div><b>Chọn nhiều:</b> <kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click, hoặc giữ chuột trái kéo ở bất kỳ đâu để quét (kể cả trên ảnh)</div>
-  <div><b>Copy ảnh:</b> chuột phải vào ảnh → Copy, hoặc chọn nhiều rồi bấm <b>Copy ảnh</b> (<b>tất cả 1 lần</b> / từng ảnh riêng / ghép 1 tấm) / <kbd>Ctrl</kbd>+<kbd>C</kbd></div>
-  <div><b>Tải:</b> chọn <b>Tải Avatar</b> (2D) hoặc <b>Tải FBX/Avatar</b> (FBX + texture + avatar) ở thanh dưới rồi bấm <b>Tải</b> → về 1 file ZIP, giải nén ra 1 folder chứa tất cả con đã chọn</div>
-  <div><b>Xem 3D:</b> bấm nút <b>3D</b> trên ảnh, hoặc <b>Xem tất cả 3D</b> rồi rê chuột trên từng con để xoay</div>
-  <div><b>1 con:</b> nút Avatar / FBX ngay trên thẻ</div>
-</div></div>
+<dialog id="hd" aria-labelledby="hdt"><button class="v3x" type="button" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button><h2 id="hdt">Hướng dẫn sử dụng</h2><dl>
+<dt><svg class="i" aria-hidden="true"><use href="#i-tick"/></svg>Chọn</dt><dd>Bấm vào thẻ. Chọn nhiều: giữ <kbd>Ctrl</kbd> hoặc <kbd>Shift</kbd> rồi bấm, hoặc kéo chuột để quét</dd>
+<dt><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg>Tải</dt><dd>Ở thanh dưới, chọn Avatar hoặc FBX/Avatar rồi bấm Tải. Nhiều con thì về 1 file ZIP</dd>
+<dt><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy ảnh</dt><dd>Chọn rồi bấm <kbd>Ctrl</kbd> + <kbd>C</kbd>, hoặc chuột phải vào ảnh</dd>
+<dt><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg>Xem 3D</dt><dd>Nút 3D trên thẻ xem 1 con. Nút Xem 3D ở trên đổi cả lưới sang 3D</dd>
+<dt><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>File gốc</dt><dd>Nút Drive trên thẻ, hoặc Models và Avatar ở góc phải</dd></dl></dialog>
 
 <div class="bar"><div class="wrap">
-  <div class="search"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Tìm tên hoặc số thứ tự…" aria-label="Tìm nhân vật"></div>
+  <div class="search"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Tìm tên, số thứ tự" aria-label="Tìm nhân vật"></div>
   <select id="sort" aria-label="Sắp xếp">
-    <option value="no-d">Số thứ tự: mới nhất</option>
-    <option value="no-a">Số thứ tự: cũ nhất</option>
+    <option value="no-d">Mới nhất</option>
+    <option value="no-a">Cũ nhất</option>
     <option value="nm-a">Tên A → Z</option>
     <option value="nm-d">Tên Z → A</option>
     <option value="md-d">Cập nhật gần đây</option>
     <option value="sz-d">Dung lượng lớn nhất</option>
   </select>
-  <button class="btn" id="all3" type="button" aria-pressed="false">Xem tất cả 3D</button>
-  <label class="tg"><input id="onlyAvt" type="checkbox">Chỉ con có avatar</label>
-  <div class="size"><span>Ảnh</span><input id="sz" type="range" min="110" max="340" step="10" value="180" aria-label="Kích thước ảnh"></div>
+  <button class="btn" id="all3" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg><span>Xem 3D</span></button>
+  <label class="tg"><input id="onlyAvt" type="checkbox">Có avatar</label>
+  <div class="size" title="Cỡ ảnh"><svg class="i" aria-hidden="true"><use href="#i-img"/></svg><input id="sz" type="range" min="110" max="340" step="10" value="180" aria-label="Kích thước ảnh"><svg class="i" aria-hidden="true"><use href="#i-img"/></svg></div>
+  <span class="bgpick" id="bgpick" title="Màu nền thẻ"><button type="button" data-b="" title="Be (hiện tại)" style="background:linear-gradient(#fffaf4,#dcc9b4)"></button><button type="button" data-b="slate" title="Xám đá" style="background:linear-gradient(#f7f8fa,#c3cbd5)"></button><button type="button" data-b="sage" title="Xanh xám" style="background:linear-gradient(#f6f7f2,#bfcab2)"></button><button type="button" data-b="studio" title="Studio xám" style="background:radial-gradient(#fff,#a9aeb5)"></button><button type="button" data-b="navy" title="Xanh đêm" style="background:linear-gradient(#323a4e,#151927)"></button></span>
 </div></div>
 
 <main class="wrap">
   <div class="chips" id="chips" role="group" aria-label="Lọc theo bộ"></div>
   <div class="meta"><div id="count">Đang tải danh sách…</div>
-    <div class="acts"><span class="bgpick" id="bgpick">Nền:<button type="button" data-b="" title="Be (hiện tại)" style="background:linear-gradient(#fffaf4,#dcc9b4)"></button><button type="button" data-b="slate" title="Xám đá" style="background:linear-gradient(#f7f8fa,#c3cbd5)"></button><button type="button" data-b="sage" title="Xanh xám" style="background:linear-gradient(#f6f7f2,#bfcab2)"></button><button type="button" data-b="studio" title="Studio xám" style="background:radial-gradient(#fff,#a9aeb5)"></button><button type="button" data-b="navy" title="Xanh đêm" style="background:linear-gradient(#323a4e,#151927)"></button></span><button class="btn g" id="selAll" type="button">Chọn tất cả đang hiện</button><button class="btn g" id="selNone" type="button">Bỏ chọn</button></div></div>
+    <div class="acts"><button class="btn g" id="selAll" type="button">Chọn tất cả</button><button class="btn g" id="selNone" type="button">Bỏ chọn</button></div></div>
   <div id="grid" aria-live="polite"></div>
 </main>
 <div id="mq"></div>
@@ -409,7 +402,7 @@ document.addEventListener('animationend',e=>{const c=e.target;if(c.classList&&c.
 let shown=[],G3=null,g3on=false;
 function draw(){
   shown=list();
-  $('count').textContent=`Hiện ${shown.length} / ${D.length} nhân vật`;
+  $('count').textContent=`${shown.length<D.length?shown.length+' / ':''}${D.length} nhân vật`;
   $('grid').innerHTML=shown.length?shown.map((c,i)=>{
     const fbx=c.files.filter(f=>/\.fbx$/i.test(f.n)).length;
     return `<div class="card enter${sel.has(c.no)?' on':''}" style="--i:${i}" tabindex="0" data-no="${c.no}" role="button" aria-pressed="${sel.has(c.no)}">
@@ -573,13 +566,14 @@ $('onlyAvt').addEventListener('change',()=>{draw();save()});
 $('q').addEventListener('input',draw);
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;col=b.dataset.c;chips();draw();save()});
 $('selAll').addEventListener('click',()=>{shown.forEach(c=>mark(c.no,true));dock()});
+$('hb').addEventListener('click',()=>$('hd').showModal());$('hd').addEventListener('click',e=>{if(e.target===$('hd')||e.target.closest('.v3x'))$('hd').close()});
 $('selNone').addEventListener('click',()=>{[...sel].forEach(n=>mark(n,false));dock()});
 $('dx').addEventListener('click',()=>{[...sel].forEach(n=>mark(n,false));dock()});
 $('mA').addEventListener('click',()=>{mode='avt';dock();save()});
 $('mF').addEventListener('click',()=>{mode='fbx';dock();save()});
 $('go').addEventListener('click',()=>get([...sel],mode));
 let V3=null;
-$('all3').addEventListener('click',async()=>{g3on=!g3on;const b=$('all3'),set=()=>{b.setAttribute('aria-pressed',g3on);b.textContent=g3on?'Về ảnh 2D':'Xem tất cả 3D'};set();
+$('all3').addEventListener('click',async()=>{g3on=!g3on;const b=$('all3'),set=()=>{b.setAttribute('aria-pressed',g3on);b.lastElementChild.textContent=g3on?'Xem ảnh':'Xem 3D'};set();
   if(!g3on){G3&&G3.stop();G3=null;return}
   try{const m=await import('./v3g.js');if(g3on&&!G3)G3=window.__g3=m.create({grid:$('grid'),paused:()=>$('v3').classList.contains('show'),calm:RM})}catch(e){console.error(e);g3on=false;set();toast('Máy này không mở được 3D')}});
 async function open3d(no){try{V3??=import('./v3d.js').then(m=>window.__v3=m.create({box:$('v3'),list:()=>shown,find:n=>D.find(c=>c.no===n),esc,get,copy:copyImgs,toast}));(await V3).open(no)}catch(e){console.error(e);V3=null;toast('Không mở được 3D, thử tải lại trang')}}
@@ -601,7 +595,7 @@ $('prog').addEventListener('click',e=>{if(e.target===$('prog')&&pend)done()});
 
 // marquee select: quet chuot kieu Windows, bat dau o bat ky dau (ca tren the), tu cuon khi keo sat mep
 let start=null,moved=false,base=null,lastP=null,onCard=false,asRaf=0;const mq=$('mq');
-const noMq='a,button,input,select,textarea,label,kbd,.qa,.dock,#cmenu,.ov,#prog,#cq,#toast,.chips,.acts,header,.bar,.help';
+const noMq='a,button,input,select,textarea,label,kbd,.qa,.dock,#cmenu,.ov,#prog,#cq,#toast,.chips,.acts,header,.bar,dialog';
 function mqUpd(){const px=lastP.x+scrollX,py=lastP.y+scrollY,x0=Math.min(start.x,px),y0=Math.min(start.y,py),x1=Math.max(start.x,px),y1=Math.max(start.y,py);
   Object.assign(mq.style,{display:'block',left:x0+'px',top:y0+'px',width:x1-x0+'px',height:y1-y0+'px'});
   $('grid').querySelectorAll('.card').forEach(c=>{const r=c.getBoundingClientRect(),L=r.left+scrollX,T=r.top+scrollY,hit=L<x1&&L+r.width>x0&&T<y1&&T+r.height>y0,no=+c.dataset.no;mark(no,hit||base.has(no))});
