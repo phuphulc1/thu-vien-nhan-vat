@@ -10,7 +10,8 @@ export const avt = (p, u) => `av/${p.i}/${u.i}${u.s ? '.shot' : ''}.webp`;
 export async function pet(a, p, u, o = {}) { let c; const ok = await a.put(async () => { const r = await unpack(await bin(`p/${p.i}/${u.i}.bin`), tex); c = r.clips; return r.root; }, { ...o, key: p.i + '/' + u.i }); if (ok) a.clips = c; return ok; }
 const NO = [/idle/i, /stand|hover/i, /waddle/i, /walk|crawl/i, /flop|float|glide/i, /fly|swim|move|gallop|hop/i, /run/i];
 // clip cung ten; con nao khong co thi dung yen (Idle), khong co nua thi clip dau
-export const find = (u, n) => { const L = (x) => x.toLowerCase(), w = n && L(n); let i = w ? u.c.findIndex((c) => L(c[0]) === w) : -1; if (i < 0 && w) i = u.c.findIndex((c) => L(c[0]).startsWith(w)); if (i < 0) for (const r of NO) if (i < 0) i = u.c.findIndex((c) => r.test(c[0])); if (i < 0) i = u.c.findIndex((c) => c[1]); return i < 0 && u.c.length ? 0 : i; };
+const CUNG = [['run', 'move', 'fly', 'walk'], ['shoot', 'attack']]; // con khong co dong tac dang chon thi chay dong tac cung loai (xe: Move, may bay: Fly...)
+export const find = (u, n) => { const L = (x) => x.toLowerCase(), w = n && L(n); let i = w ? u.c.findIndex((c) => L(c[0]) === w) : -1; if (i < 0 && w) i = u.c.findIndex((c) => L(c[0]).startsWith(w)); if (i < 0 && w) for (const x of CUNG.find((l) => l.includes(w)) || []) if (i < 0) i = u.c.findIndex((c) => L(c[0]) === x); if (i < 0) for (const r of NO) if (i < 0) i = u.c.findIndex((c) => r.test(c[0])); if (i < 0) i = u.c.findIndex((c) => c[1]); return i < 0 && u.c.length ? 0 : i; };
 export function run(a, i) { a.cseq = (a.cseq || 0) + 1; const c = a.clips?.[i]; a.box = c?.b; if (!c) { a.bind(); return false; } a.run(c.tracks, c.n, !!c.l); return true; }
 export const human = (a, ch, o = {}) => a.put(async () => (await unpack(await bin(`ch/${ch}.bin`), tex)).root, { ...o, key: 'ch' + ch });
 // khung bao clip nguoi do theo xuong (khong co san trong file), chua cho dau va tay
