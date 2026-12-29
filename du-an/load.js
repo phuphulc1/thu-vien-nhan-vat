@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { unpack } from '../anims/js/pack3d.js';
 import { Actor } from '../anims/js/viewer.js';
 import { fit3 } from '../anims/js/fit.js';
-const B = new URL('./', import.meta.url).href, bin = (f) => fetch(B + f).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + f); return r.arrayBuffer(); }), tx = new Map();
+const B = new URL('./', import.meta.url).href, bin = (f) => fetch(B + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + f); return r.arrayBuffer(); }), tx = new Map();
 const tex = (id) => { if (!tx.has(id)) tx.set(id, new THREE.TextureLoader().loadAsync(`${B}tx/${id}.webp`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.userData.keep = true; return t; }).catch((e) => { tx.delete(id); throw e; })); return tx.get(id); };
 export { Actor };
 export const avt = (p, u) => `av/${p.i}/${u.i}${u.s ? '.shot' : ''}.webp`;
