@@ -9,7 +9,7 @@ const ROOT = $('#drv').href, H = $('#home'), G = $('#grid'), L = $('#line'), Q =
 let P = null, tab = 'pet', zone = '', clip = '', view = get('duan_view', '3d'), who = +get('duan_who', 33), g3 = null, ln = null, spin = false, job = 0, box = null, y0 = 0;
 if (!CH.some((c) => c.id === who)) who = CH[0].id; if (!['3d', 'line', '2d'].includes(view)) view = '3d';
 let tt = 0; const toast = (t) => { const o = $('#toast'); o.textContent = t; o.style.display = 'flex'; clearTimeout(tt); tt = setTimeout(() => { o.style.display = 'none'; }, 2600); };
-const src = (p, u, n = u.anh || 0) => `av/${p.i}/${u.i}${u.s ? '.shot' : ''}${n ? '.' + (n + 1) : ''}.webp`, words = () => fold(Q.value).split(/\s+/).filter(Boolean), hit = (t, w) => w.every((x) => t.includes(x));
+const src = (p, u, n = u.anh || 0) => `av/${p.i}/${u.i}${u.s ? '.shot' : ''}${n ? '.' + (n + 1) : ''}.webp${u.h ? '?v=' + u.h : ''}`, words = () => fold(Q.value).split(/\s+/).filter(Boolean), hit = (t, w) => w.every((x) => t.includes(x));
 const isPet = () => tab === 'pet', items = () => { const w = words(); return (isPet() ? P.u : P.q).filter((u) => (!zone || (u.g || 'Khác') === zone) && hit(u.f ??= fold(`${u.n} ${u.g} ${u.i}`), w)); };
 const mod = (f) => import(f).catch((e) => { console.error(e); toast('Máy này không mở được 3D, chuyển sang ảnh'); return null; });
 
