@@ -307,3 +307,5 @@ svg.i{flex:none;pointer-events:none}.back .i{width:20px;height:20px}
 /* nut tai rieng khu Character */
 #dln{margin-left:auto;background:light-dark(#15161c,#f1f2f6);color:light-dark(#fff,#15161c)}#dln small{margin-left:7px;opacity:.75;font-size:14px;font-weight:700}#dln:not([hidden])+#dl{margin-left:0}
 @media(max-width:700px){#dln{width:100%;justify-content:center}}
+/* con co nhieu anh avatar: anh nho o goc trai the, bam de doi */
+.card .av2{position:absolute;z-index:3;left:10px;top:10px;display:grid;gap:6px}.card .av2 button{width:40px;height:40px;padding:2px;border:0;border-radius:10px;cursor:pointer;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center}.card .av2 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c1)}.card .av2 button:focus-visible{outline:3px solid var(--c1);outline-offset:2px}.card .av2 img,.card:hover .av2 img{width:100%;height:100%;transform:none;filter:none}.card .ph.has3 .av2{display:none}
