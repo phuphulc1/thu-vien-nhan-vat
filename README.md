@@ -6,7 +6,7 @@ Trang web xem và tải nhân vật, anim, dự án: https://phuphulc1.github.io
 |---|---|---|
 | [Nhân vật](https://phuphulc1.github.io/thu-vien-nhan-vat/) | `index.html`, `data.json`, `thumbs/`, `avt/`, `pack/`, `c3d/` | Model nhân vật, avatar, ZIP từng con |
 | [Anim](https://phuphulc1.github.io/thu-vien-nhan-vat/anims/) | `anims/` | Clip anim người, xem 3D, tải FBX |
-| [Dự án](https://phuphulc1.github.io/thu-vien-nhan-vat/du-an/) | `du-an/` | 19 dự án mới nhất, xem 3D từng con |
+| [Dự án](https://phuphulc1.github.io/thu-vien-nhan-vat/du-an/) | `du-an/` | 20 dự án mới nhất, xem 3D từng con |
 
 `top.css` và `nav/` là phần đầu trang dùng chung cho Nhân vật và Dự án.
 
