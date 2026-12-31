@@ -304,3 +304,6 @@ svg.i{flex:none;pointer-events:none}.back .i{width:20px;height:20px}
 .pj .cv{padding-top:34px;height:194px}.pj small{display:flex;flex-wrap:wrap;gap:3px 14px}.pj small span{display:inline-flex;align-items:center;gap:5px}.pj small .i{width:15px;height:15px}.pj small .ok{color:light-dark(#b8341a,#ffb39f)}
 .gb{display:flex;gap:10px}.gb .btn{justify-content:center}.gb .go{flex:1;background:var(--c1);color:#fff;min-height:50px;font-size:17px}.gb .go:hover{background:var(--c3)}.gb .btn.g{min-height:50px}
 @media(max-width:600px){header .links{gap:8px}.links .btn{padding:0 14px;font-size:15px}.chips{gap:8px;align-items:center}.chips .cs{display:contents}.lb{width:auto}.gb{flex-direction:column}.gb .go{flex:none}.pick{flex:1}.pick select{flex:1;max-width:none}}
+/* nut tai rieng khu Character */
+#dln{margin-left:auto;background:light-dark(#15161c,#f1f2f6);color:light-dark(#fff,#15161c)}#dln small{margin-left:7px;opacity:.75;font-size:14px;font-weight:700}#dln:not([hidden])+#dl{margin-left:0}
+@media(max-width:700px){#dln{width:100%;justify-content:center}}
